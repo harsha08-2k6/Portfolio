@@ -1,29 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 
-const DISMISSED_KEY = 'wa_popup_dismissed'
-
-// Safely read from sessionStorage
-const isSessionDismissed = () => {
-  try {
-    return sessionStorage.getItem(DISMISSED_KEY) === 'true'
-  } catch {
-    return false
-  }
-}
-
-// Safely write to sessionStorage
-const markSessionDismissed = () => {
-  try {
-    sessionStorage.setItem(DISMISSED_KEY, 'true')
-  } catch {
-    // Ignore storage errors in restricted environments
-  }
-}
-
 export default function WhatsAppFloat({ isAppReady = true }) {
   const [isOpen, setIsOpen] = useState(false)
   const timerRef = useRef(null)
-  const autoOpenTimerRef = useRef(null)
 
   // Clear any existing inactivity timer
   const clearInactivityTimer = useCallback(() => {
@@ -33,34 +12,15 @@ export default function WhatsAppFloat({ isAppReady = true }) {
     }
   }, [])
 
-  // Start or reset the 5-second countdown timer
+  // Start or reset the 3-second countdown timer
   const startInactivityTimer = useCallback(() => {
     clearInactivityTimer()
     timerRef.current = setTimeout(() => {
       setIsOpen(false)
-      markSessionDismissed()
-    }, 5000)
+    }, 3000)
   }, [clearInactivityTimer])
 
-  // Automatically show the popup on initial load once app is ready, unless previously dismissed this session
-  useEffect(() => {
-    if (!isAppReady) return
-
-    if (!isSessionDismissed()) {
-      autoOpenTimerRef.current = setTimeout(() => {
-        setIsOpen(true)
-      }, 1200)
-    }
-
-    return () => {
-      if (autoOpenTimerRef.current) {
-        clearTimeout(autoOpenTimerRef.current)
-        autoOpenTimerRef.current = null
-      }
-    }
-  }, [isAppReady])
-
-  // Start 5s countdown when popup becomes visible; clean up when closed or unmounted
+  // Start 3s countdown when popup becomes visible; clean up when closed or unmounted
   useEffect(() => {
     if (isOpen) {
       startInactivityTimer()
@@ -87,7 +47,6 @@ export default function WhatsAppFloat({ isAppReady = true }) {
       // Close immediately if user clicks the X button
       clearInactivityTimer()
       setIsOpen(false)
-      markSessionDismissed()
     } else {
       // User manually opened it
       setIsOpen(true)
@@ -171,7 +130,7 @@ export default function WhatsAppFloat({ isAppReady = true }) {
         <a 
           href="https://github.com/harsha08-2k6/Portfolio" 
           target="_blank" 
-          rel="noreferrer"
+          rel="noreferrer" 
           className="wa-menu-item wa-github"
         >
           <span className="wa-item-text">GitHub Repository For This Template</span>
