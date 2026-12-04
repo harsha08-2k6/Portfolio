@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Siva Harsha Vardhan Reddy - Resume</title>
+  <title>Tamalampudi Siva Harsha Vardhan Reddy - Resume</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -165,6 +165,16 @@
       color: var(--text-muted);
     }
 
+    .contact-info a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .contact-info a:hover {
+      color: var(--mint);
+    }
+
     .social-links {
       display: flex;
       justify-content: center;
@@ -226,11 +236,38 @@
       font-size: 0.9rem;
     }
 
+    .entry-subtitle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
     .entry-subtitle {
       font-style: italic;
       color: var(--text-secondary);
       font-size: 0.95rem;
       margin-bottom: 8px;
+    }
+
+    .entry-subtitle-row .entry-subtitle {
+      font-style: normal;
+      margin-bottom: 0;
+    }
+
+    .entry-date {
+      font-style: italic;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .entry-cgpa {
+      font-weight: 700;
+      color: #ffffff;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
     }
 
     .entry-bullets {
@@ -254,7 +291,7 @@
       font-weight: 600;
       color: #ffffff;
       display: inline-block;
-      min-width: 140px;
+      min-width: 155px;
     }
 
     .skills-tags {
@@ -290,7 +327,8 @@
         max-width: 100%;
       }
 
-      .entry-item, section {
+      .entry-item,
+      section {
         break-inside: avoid;
         page-break-inside: avoid;
       }
@@ -312,15 +350,18 @@
       }
 
       .entry-title,
+      .entry-cgpa,
       .skills-category-name {
         color: #000000;
       }
 
       .contact-info,
+      .contact-info a,
       .social-links a,
       .summary-text,
       .entry-meta,
       .entry-subtitle,
+      .entry-date,
       .entry-bullets,
       .skills-tags,
       .inline-list {
@@ -354,13 +395,14 @@
         <div class="contact-info">
           <span>Vijayawada, India</span>
           <span>+91 96584 66999</span>
-          <span>tsivaharshavardhanreddy08@gmail.com</span>
+          <span><a href="mailto:tsivaharshavardhanreddy08@gmail.com">tsivaharshavardhanreddy08@gmail.com</a></span>
         </div>
         <div class="social-links">
           <a href="https://github.com/harsha08-2k6" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://www.linkedin.com/in/siva-harsha-vardhan-reddy/" target="_blank"
+          <a href="https://www.linkedin.com/in/siva-harsha-vardhan-reddy" target="_blank"
             rel="noopener noreferrer">LinkedIn</a>
-          <a href="/" target="_blank" rel="noopener noreferrer">Portfolio</a>
+          <a href="https://sivaharshavardhanreddys-portfolio.vercel.app/" target="_blank"
+            rel="noopener noreferrer">Portfolio</a>
         </div>
       </header>
 
@@ -368,10 +410,10 @@
       <section>
         <h2 class="section-title">Professional Summary</h2>
         <p class="summary-text">
-          Computer Science and Engineering (Honours) student at KL University with strong foundations in Data
-          Structures, Algorithms, Full Stack Development, and Cybersecurity. Passionate about building scalable web
-          applications, contributing to open-source software, and solving real-world engineering problems. Experienced
-          with React, FastAPI, Node.js, MongoDB, Git, and collaborative software development.
+          Computer Science and Engineering Honours student at KL University with a 9.22 CGPA and interests in
+          cybersecurity, AI, and software engineering. Experienced in developing full-stack applications, machine
+          learning-based security systems, and deployment automation tools. Skilled in Python, React.js, FastAPI, SQL,
+          Docker, and Git.
         </p>
       </section>
 
@@ -380,13 +422,17 @@
         <h2 class="section-title">Education</h2>
         <div class="entry-item">
           <div class="entry-header">
-            <span class="entry-title">KL University</span>
-            <span class="entry-meta">Expected Graduation: 2028</span>
+            <span class="entry-title">Koneru Lakshmaiah Education Foundation (KL University)</span>
+            <span class="entry-meta">Vijayawada, India</span>
           </div>
-          <div class="entry-subtitle">Bachelor of Technology in Computer Science and Engineering (Honours)</div>
+          <div class="entry-subtitle-row">
+            <span class="entry-subtitle">B.Tech. in Computer Science and Engineering (Honours)</span>
+            <span class="entry-date">Expected 2028</span>
+          </div>
+          <div class="entry-cgpa">CGPA: 9.22/10</div>
           <p class="summary-text" style="font-size: 0.9rem;">
-            <strong>Relevant Coursework:</strong> Data Structures, Algorithms, Operating Systems, Computer Networks,
-            Database Management Systems, Object-Oriented Programming, Software Engineering.
+            <em>Relevant Coursework:</em> Data Structures and Algorithms, Operating Systems, Computer Networks, DBMS,
+            Cryptography, Cybersecurity
           </p>
         </div>
       </section>
@@ -396,27 +442,53 @@
         <h2 class="section-title">Technical Skills</h2>
         <div class="skills-category">
           <span class="skills-category-name">Languages:</span>
-          <span class="skills-tags">C++, C, Python, JavaScript, TypeScript</span>
+          <span class="skills-tags">Python, Java, C, C++, JavaScript, SQL</span>
         </div>
         <div class="skills-category">
           <span class="skills-category-name">Frontend:</span>
-          <span class="skills-tags">React.js, Vite, Tailwind CSS, HTML5, CSS3</span>
+          <span class="skills-tags">React.js, HTML5, CSS3, Vite, Tailwind CSS</span>
         </div>
         <div class="skills-category">
           <span class="skills-category-name">Backend:</span>
-          <span class="skills-tags">Node.js, Express.js, FastAPI</span>
+          <span class="skills-tags">FastAPI, Node.js, REST APIs, Spring Boot</span>
         </div>
         <div class="skills-category">
-          <span class="skills-category-name">Databases & Caching:</span>
-          <span class="skills-tags">MongoDB, MySQL, Redis</span>
+          <span class="skills-category-name">Cybersecurity:</span>
+          <span class="skills-tags">Phishing Detection, Network Security, Cryptography, Malware Analysis,
+            Wireshark</span>
         </div>
         <div class="skills-category">
-          <span class="skills-category-name">Developer Tools:</span>
-          <span class="skills-tags">Git, GitHub, Linux, VS Code, Postman</span>
+          <span class="skills-category-name">Machine Learning:</span>
+          <span class="skills-tags">Scikit-learn, XGBoost, Random Forest, Feature Engineering, SHAP</span>
         </div>
         <div class="skills-category">
-          <span class="skills-category-name">Core Concepts:</span>
-          <span class="skills-tags">Data Structures, Algorithms, REST APIs, Authentication, OOP, Problem Solving</span>
+          <span class="skills-category-name">Databases:</span>
+          <span class="skills-tags">PostgreSQL, MySQL, MongoDB, SQLite, Redis</span>
+        </div>
+        <div class="skills-category">
+          <span class="skills-category-name">Tools:</span>
+          <span class="skills-tags">Docker, Git, GitHub, Linux, Postman</span>
+        </div>
+      </section>
+
+      <!-- Research Experience -->
+      <section>
+        <h2 class="section-title">Research Experience</h2>
+
+        <div class="entry-item">
+          <div class="entry-header">
+            <span class="entry-title">PhishGuard: Robustness of URL-Based Phishing Classifiers</span>
+            <span class="entry-meta">Cybersecurity Research</span>
+          </div>
+          <ul class="entry-bullets">
+            <li>Developed machine learning models for phishing URL detection using 12 lexical features and the PhiUSIIL
+              and Wangchuk datasets.</li>
+            <li>Evaluated five classification algorithms and achieved 99.56% accuracy and 99.62% F1-score during
+              internal evaluation.</li>
+            <li>Investigated cross-dataset generalization, domain-disjoint validation, shortcut learning, and model
+              robustness.</li>
+            <li>Applied SHAP explainability and feature ablation to analyze model behavior.</li>
+          </ul>
         </div>
       </section>
 
@@ -426,131 +498,53 @@
 
         <div class="entry-item">
           <div class="entry-header">
-            <span class="entry-title">KL-Edge — Smart Student Utility Platform</span>
-            <span class="entry-meta">React.js — FastAPI — Python — Redis — Tailwind CSS</span>
+            <span class="entry-title">KL-Edge — University ERP Utility Platform</span>
+            <span class="entry-meta">React, FastAPI, Python, Redis</span>
           </div>
           <ul class="entry-bullets">
-            <li>Engineered an all-in-one student utility platform and PWA for KL University to streamline academic workflows and campus services.</li>
-            <li>Built real-time attendance calculation engines, shortage predictions, timetable schedulers, seating plans, and faculty search.</li>
-            <li>Implemented automated ERP synchronization routines with Redis caching, accelerating data retrieval while minimizing server load.</li>
-            <li>Integrated Moodle LMS for assignment tracking alongside an interactive campus facility map and secure device-based credential management.</li>
+            <li>Developed a student platform for attendance, timetable, CGPA, internal marks, examination seating, and
+              campus utilities.</li>
+            <li>Implemented Redis caching, automated synchronization, and Progressive Web App support.</li>
           </ul>
         </div>
 
         <div class="entry-item">
           <div class="entry-header">
-            <span class="entry-title">Educational Platform</span>
-            <span class="entry-meta">React.js — FastAPI — MongoDB</span>
+            <span class="entry-title">NexDeploy — Self-Hosted Container Deployment Platform</span>
+            <span class="entry-meta">React, FastAPI, PostgreSQL, Docker</span>
           </div>
           <ul class="entry-bullets">
-            <li>Developed a full-stack educational platform for students and teachers.</li>
-            <li>Implemented authentication, role-based access control, assignment management, and responsive dashboards.
+            <li>Built a deployment platform for GitHub repositories with framework detection and Dockerfile generation.
             </li>
-            <li>Built REST APIs and integrated frontend with backend services.</li>
+            <li>Developed a Windows deployment agent for container management, port allocation, health checks, and logs.
+            </li>
           </ul>
         </div>
 
         <div class="entry-item">
           <div class="entry-header">
-            <span class="entry-title">AI Mental Wellness Platform</span>
-            <span class="entry-meta">React.js — FastAPI — MongoDB</span>
+            <span class="entry-title">CareerPilot AI — AI-Powered Career Automation Platform</span>
+            <span class="entry-meta">React, FastAPI, PostgreSQL, AI APIs</span>
           </div>
           <ul class="entry-bullets">
-            <li>Built an AI-assisted mental wellness application featuring chatbot support.</li>
-            <li>Implemented secure authentication, mood tracking, and daily wellness check-ins.</li>
-            <li>Focused on scalable backend architecture and secure data handling.</li>
-          </ul>
-        </div>
-
-        <div class="entry-item">
-          <div class="entry-header">
-            <span class="entry-title">Personal Portfolio Website</span>
-            <span class="entry-meta">React.js</span>
-          </div>
-          <ul class="entry-bullets">
-            <li>Designed and developed a modern responsive portfolio showcasing projects, skills, certifications, and
-              creative work.</li>
-            <li>Added smooth animations and optimized UI for desktop and mobile devices.</li>
+            <li>Developed a career platform for job discovery, resume matching, application tracking, and interview
+              preparation.</li>
+            <li>Implemented job recommendation scoring based on skills, projects, graduation year, and location.</li>
+            <li>Built AI-powered resume tailoring with ATS-friendly editing and PDF/DOCX export.</li>
+            <li>Implemented JWT authentication, bcrypt password hashing, user data isolation, and API rate limiting.
+            </li>
           </ul>
         </div>
       </section>
 
-      <!-- Open Source Contributions -->
+      <!-- Achievements & Leadership -->
       <section>
-        <h2 class="section-title">Open Source Contributions</h2>
+        <h2 class="section-title">Achievements &amp; Leadership</h2>
         <ul class="entry-bullets">
-          <li>Active contributor to open-source projects on GitHub.</li>
-          <li>Contributed to the <strong>4GA Boards</strong> project by fixing bugs and improving features.</li>
-          <li>Submitted <strong>31+ Pull Requests</strong>, with <strong>6 merged</strong> into production.</li>
-          <li>Worked with Git workflows, issue tracking, branching strategies, and code reviews.</li>
+          <li>Raised 31+ GitHub pull requests, with 6 successfully merged.</li>
+          <li>Chief of Media &amp; Broadcasting at KL Forge, coordinating event coverage, media production, and
+            promotional content.</li>
         </ul>
-      </section>
-
-      <!-- Leadership Experience -->
-      <section>
-        <h2 class="section-title">Leadership Experience</h2>
-
-        <div class="entry-item">
-          <div class="entry-header">
-            <span class="entry-title">Team Lead - Cyber Shadows</span>
-            <span class="entry-meta">KL University</span>
-          </div>
-          <ul class="entry-bullets">
-            <li>Led cybersecurity awareness initiatives and technical learning sessions.</li>
-            <li>Organized workshops and collaborative technical activities.</li>
-            <li>Mentored students interested in cybersecurity and software development.</li>
-          </ul>
-        </div>
-
-        <div class="entry-item">
-          <div class="entry-header">
-            <span class="entry-title">Chief of Social Media & Broadcasting - KL Forge</span>
-            <span class="entry-meta">KL University</span>
-          </div>
-          <ul class="entry-bullets">
-            <li>Managed branding, photography, videography, and digital content creation.</li>
-            <li>Produced promotional videos and technical event coverage.</li>
-            <li>Coordinated outreach campaigns and increased community engagement.</li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- Achievements -->
-      <section>
-        <h2 class="section-title">Achievements</h2>
-        <ul class="entry-bullets">
-          <li>Active Competitive Programmer on HackerRank and CodeChef.</li>
-          <li>Contributed to multiple open-source repositories.</li>
-          <li>Participated in hackathons and technical competitions.</li>
-          <li>Built and deployed multiple full-stack web applications.</li>
-        </ul>
-      </section>
-
-      <!-- Certifications -->
-      <section>
-        <h2 class="section-title">Certifications</h2>
-        <ul class="entry-bullets">
-          <li>Google Cybersecurity Professional Certificate</li>
-          <li>Google Cloud Skills Boost Certifications</li>
-          <li>AWS Cloud Foundations</li>
-        </ul>
-      </section>
-
-      <!-- Interests -->
-      <section>
-        <h2 class="section-title">Interests</h2>
-        <p class="inline-list">
-          Competitive Programming &middot; Open Source Development &middot; Cybersecurity &middot; Full Stack
-          Development &middot; Video Editing
-        </p>
-      </section>
-
-      <!-- Languages -->
-      <section>
-        <h2 class="section-title">Languages</h2>
-        <p class="inline-list">
-          English &middot; Telugu &middot; Hindi
-        </p>
       </section>
 
     </article>
