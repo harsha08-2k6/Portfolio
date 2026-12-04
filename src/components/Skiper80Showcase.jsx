@@ -1,7 +1,6 @@
-import { useState, useRef, useEffect } from 'react'
-import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion'
+import { useState, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowUpRight, X, ExternalLink } from 'lucide-react'
-import { urlFor } from '../client'
 import './Skiper80Showcase.css'
 
 export default function Skiper80Showcase({ 
@@ -10,43 +9,9 @@ export default function Skiper80Showcase({
   maxItems = null
 }) {
   const [hoveredIndex, setHoveredIndex] = useState(null)
-  const [isHoveredList, setIsHoveredList] = useState(false)
-  const [isDragging, setIsDragging] = useState(false)
   const [overlayProject, setOverlayProject] = useState(null)
-  const listRef = useRef(null)
-
-  // Motion values for smooth cursor tracking
-  const mouseX = useMotionValue(typeof window !== 'undefined' ? window.innerWidth / 2 : 0)
-  const mouseY = useMotionValue(typeof window !== 'undefined' ? window.innerHeight / 2 : 0)
-
-  // Spring physics for buttery floating card movement
-  const springConfig = { damping: 22, stiffness: 180, mass: 0.55 }
-  const cardX = useSpring(mouseX, springConfig)
-  const cardY = useSpring(mouseY, springConfig)
 
   const displayedProjects = maxItems ? projects.slice(0, maxItems) : projects
-
-  const handleMouseMove = (e) => {
-    if (isDragging) return // Don't snap back to cursor while user is dragging
-    // Offset card to the right and slightly above cursor so it doesn't obstruct the text
-    const offsetX = 28
-    const offsetY = -110
-
-    // Prevent floating card from extending off right or bottom viewport edge
-    const clampedX = Math.min(e.clientX + offsetX, window.innerWidth - 340)
-    const clampedY = Math.max(20, Math.min(e.clientY + offsetY, window.innerHeight - 240))
-
-    mouseX.set(clampedX)
-    mouseY.set(clampedY)
-  }
-
-  const activeProject = hoveredIndex !== null ? displayedProjects[hoveredIndex] : null
-
-  const getProjectImage = (project) => {
-    if (!project) return null
-    if (project.image?.asset) return urlFor(project.image).url()
-    return typeof project.image === 'string' ? project.image : null
-  }
 
   // Handle ESC key to close overlay modal
   useEffect(() => {
@@ -64,15 +29,7 @@ export default function Skiper80Showcase({
       {/* Interactive Skiper80 List View */}
       <div 
         className="skiper80-list"
-        ref={listRef}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setIsHoveredList(true)}
-        onMouseLeave={() => {
-          if (!isDragging) {
-            setIsHoveredList(false)
-            setHoveredIndex(null)
-          }
-        }}
+        onMouseLeave={() => setHoveredIndex(null)}
       >
         {displayedProjects.map((project, idx) => {
           const tags = project.tags || project.tech || []
@@ -135,71 +92,6 @@ export default function Skiper80Showcase({
             </motion.div>
           )
         })}
-
-        {/* Floating Draggable Preview Card */}
-        <AnimatePresence>
-          {isHoveredList && activeProject && (
-            <motion.div
-              className="skiper80-floating-card"
-              drag
-              dragMomentum={false}
-              onDragStart={() => setIsDragging(true)}
-              onDragEnd={() => setIsDragging(false)}
-              whileDrag={{ scale: 1.05, rotate: 2, cursor: 'grabbing' }}
-              initial={{ opacity: 0, scale: 0.82, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, scale: 0.85, filter: 'blur(6px)' }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
-              style={{
-                left: cardX,
-                top: cardY,
-              }}
-              onClick={(e) => {
-                e.stopPropagation()
-                if (!isDragging && activeProject) {
-                  if (onSelect) {
-                    onSelect(activeProject._id || activeProject.id)
-                  } else {
-                    setOverlayProject(activeProject)
-                  }
-                }
-              }}
-            >
-              {/* Floating Card Header (clean macOS window dots only) */}
-              <div className="skiper80-floating-header">
-                <div className="skiper80-floating-dots">
-                  <span />
-                  <span />
-                  <span />
-                </div>
-              </div>
-
-              {/* Floating Card Body */}
-              <div className="skiper80-floating-body">
-                {getProjectImage(activeProject) ? (
-                  <img 
-                    src={getProjectImage(activeProject)} 
-                    alt={activeProject.title} 
-                    className="skiper80-floating-img" 
-                    draggable={false}
-                  />
-                ) : (
-                  <div className="skiper80-fallback-art">
-                    {activeProject.title ? activeProject.title.substring(0, 2).toUpperCase() : 'PR'}
-                  </div>
-                )}
-
-                {/* Floating Footer Info */}
-                <div className="skiper80-floating-footer">
-                  <span className="skiper80-floating-title">{activeProject.title}</span>
-                  <span className="skiper80-floating-hint">
-                    Click to explore <ArrowUpRight size={12} />
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
 
       {/* Gallery to Overlay Transition Modal */}
@@ -228,16 +120,6 @@ export default function Skiper80Showcase({
               >
                 <X size={20} />
               </button>
-
-              <div className="skiper80-overlay-media">
-                {getProjectImage(overlayProject) ? (
-                  <img src={getProjectImage(overlayProject)} alt={overlayProject.title} />
-                ) : (
-                  <div className="skiper80-fallback-art">
-                    {overlayProject.title ? overlayProject.title.substring(0, 2).toUpperCase() : 'PR'}
-                  </div>
-                )}
-              </div>
 
               <div className="skiper80-overlay-content">
                 <div className="skiper80-overlay-header">

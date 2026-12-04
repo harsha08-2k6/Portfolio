@@ -1,43 +1,81 @@
 import { useState, useEffect } from 'react'
 import { ProjectCard } from './Projects'
-import { client, urlFor } from '../client'
+import { client } from '../client'
+
+// Structured research extensions for research-oriented projects
+const RESEARCH_EXTRAS = {
+  phishguard: {
+    kicker: '// RESEARCH & ENGINEERING • ONGOING',
+    researchDatasets: [
+      { dataset: 'PhiUSIIL', records: '235,795 records' },
+      { dataset: 'Wangchuk', records: '129,777 records' },
+    ],
+    experimentalResults: [
+      { evaluation: 'XGBoost 5-fold CV', result: '99.62%' },
+      { evaluation: 'Repeated CV on 50K samples', result: '99.50%' },
+      { evaluation: 'Domain-disjoint evaluation', result: '99.66%' },
+      { evaluation: 'Cross-dataset performance', result: '3.84%', highlight: 'warn' },
+      { evaluation: 'Shortcut baseline', result: '3.81%', highlight: 'warn' },
+      { evaluation: 'Prediction latency', result: '0.0140 ms' },
+    ],
+    experimentalNote:
+      'The cross-dataset result is particularly important: it demonstrates a substantial generalisation problem despite very high internal validation scores.',
+    researchContribution:
+      'The main contribution is not simply achieving high classification accuracy. It is investigating why high-performing URL phishing classifiers can fail dramatically when transferred to a different dataset, highlighting the gap between benchmark performance and practical deployment.',
+  },
+}
 
 export default function ProjectDetails({ projectId, setActiveProjectId, navigateToSection, showAllProjects }) {
   const [currentProject, setCurrentProject] = useState(null)
   const [otherProjects, setOtherProjects] = useState([])
   const [loading, setLoading] = useState(true)
-  const [imgFailed, setImgFailed] = useState(false)
   const [toast, setToast] = useState(null)
   const [showToastClass, setShowToastClass] = useState(false)
   // Fetch project data (either static or from Sanity)
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
-    setImgFailed(false)
     setLoading(true)
 
     // Fetch from Sanity
     client.fetch(`*[_type == "project" && _id == $id][0]`, { id: projectId })
       .then(res => {
         if (res) {
+          const derivedTags =
+            Array.isArray(res.tags) && res.tags.length > 0
+              ? res.tags
+              : Array.isArray(res.tech) && res.tech.length > 0
+              ? res.tech
+              : Array.isArray(res.techStack)
+              ? res.techStack.flatMap(t => (t.value ? t.value.split(',').map(s => s.trim()).filter(Boolean) : []))
+              : [];
+
+          const researchKey = (res.title || '').trim().toLowerCase()
+          const researchExtra = RESEARCH_EXTRAS[researchKey] || {}
+
           setCurrentProject({
             id: res._id,
             title: res.title || "Project",
+            kicker: researchExtra.kicker || "// CASE STUDY",
             tagline: res.tagline || (res.description ? res.description.substring(0, 100) + "..." : ""),
-            liveLink: res.link || "#",
+            liveLink: res.link || null,
             github: res.github || null,
             useGithubReadme: res.useGithubReadme || false,
             client: res.client || "Personal Project",
             industry: res.industry || "Software",
             timeline: res.timeline || "Recent",
-            technologies: res.tags ? res.tags.join(", ") : "Various",
-            image: res.image?.asset ? urlFor(res.image).url() : res.image,
+            tags: [...new Set(derivedTags)],
+            technologies: derivedTags.length > 0 ? [...new Set(derivedTags)].join(", ") : "Full-Stack",
             overview: res.overview || res.description || "No overview available.",
             role: res.role || [],
             techStack: res.techStack || (res.tags || []).map(t => ({ label: "Tech", value: t })),
             features: res.features || [],
             structure: res.structure || "",
             structureBullets: res.structureBullets || [],
-            challenges: res.challenges || []
+            challenges: res.challenges || [],
+            researchDatasets: res.researchDatasets || researchExtra.researchDatasets || [],
+            experimentalResults: res.experimentalResults || researchExtra.experimentalResults || [],
+            experimentalNote: res.experimentalNote || researchExtra.experimentalNote || "",
+            researchContribution: res.researchContribution || researchExtra.researchContribution || "",
           })
 
           // Fetch other projects
@@ -111,74 +149,65 @@ export default function ProjectDetails({ projectId, setActiveProjectId, navigate
               }
             }}>Portfolio</a>
             <span>//</span>
-            <span style={{ color: 'var(--white)' }}>Projects</span>
+            <span style={{ color: 'var(--white)' }}>{currentProject.title}</span>
           </div>
 
           {/* Hero Section */}
           <div className="details-hero-grid">
             <div className="details-hero-left">
+              <span className="details-hero-kicker">{currentProject.kicker}</span>
               <h1 className="details-hero-title">{currentProject.title}</h1>
               <p className="details-hero-tagline">{currentProject.tagline}</p>
-              <a
-                href={currentProject.liveLink}
-                className="btn-live-preview"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={e => {
-                  if (currentProject.liveLink === '#') {
-                    e.preventDefault()
-                    triggerToast('Live preview will be available soon!', 'info')
-                  }
-                }}
-              >
-                Live Preview <span>↗</span>
-              </a>
-              {currentProject.github && (
-                <a
-                  href={currentProject.github}
-                  className="btn-live-preview"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ marginLeft: '10px', background: 'transparent', border: '1px solid var(--w50)', color: 'var(--white)' }}
-                >
-                  GitHub <span>↗</span>
-                </a>
-              )}
+              <div className="details-hero-actions">
+                {currentProject.liveLink && currentProject.liveLink !== '#' && (
+                  <a
+                    href={currentProject.liveLink}
+                    className="btn-live-preview"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Live Preview <span>↗</span>
+                  </a>
+                )}
+                {currentProject.github && (
+                  <a
+                    href={currentProject.github}
+                    className={currentProject.liveLink && currentProject.liveLink !== '#' ? 'btn-github-outline' : 'btn-live-preview'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub Repository <span>↗</span>
+                  </a>
+                )}
+              </div>
             </div>
 
             <div className="details-hero-right">
-              <div className="meta-item">
+              <div className="meta-row">
                 <span className="meta-label">Client</span>
                 <span className="meta-value">{currentProject.client}</span>
               </div>
-              <div className="meta-item">
+              <div className="meta-row">
                 <span className="meta-label">Industry</span>
                 <span className="meta-value">{currentProject.industry}</span>
               </div>
-              <div className="meta-item">
+              <div className="meta-row">
                 <span className="meta-label">Timeline</span>
                 <span className="meta-value">{currentProject.timeline}</span>
               </div>
-              <div className="meta-item">
-                <span className="meta-label">Technologies</span>
-                <span className="meta-value">{currentProject.technologies}</span>
+              <div className="meta-row">
+                <span className="meta-label">Tech Stack</span>
+                <div className="meta-tags">
+                  {currentProject.tags && currentProject.tags.length > 0 ? (
+                    currentProject.tags.slice(0, 6).map((tag) => (
+                      <span key={tag} className="meta-tag-pill">{tag}</span>
+                    ))
+                  ) : (
+                    <span className="meta-value">{currentProject.technologies}</span>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-
-          {/* Main Image */}
-          <div className="details-main-img-wrap">
-            {!imgFailed ? (
-              <img
-                src={currentProject.image}
-                alt={`${currentProject.title} Main Preview`}
-                onError={() => setImgFailed(true)}
-              />
-            ) : (
-              <div className="details-main-img-fallback">
-                <span>{currentProject.title.toUpperCase()}</span>
-              </div>
-            )}
           </div>
 
           {/* Subsections Grid */}
@@ -229,6 +258,51 @@ export default function ProjectDetails({ projectId, setActiveProjectId, navigate
                       <li key={idx}>{f}</li>
                     ))}
                   </ul>
+                </div>
+              )}
+
+              {/* Research Datasets */}
+              {currentProject.researchDatasets && currentProject.researchDatasets.length > 0 && (
+                <div className="details-section">
+                  <h2>Research Datasets</h2>
+                  <div className="research-datasets-grid">
+                    {currentProject.researchDatasets.map((d, idx) => (
+                      <div className="research-dataset-card" key={idx}>
+                        <span className="research-dataset-name">{d.dataset}</span>
+                        <span className="research-dataset-count">{d.records}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Experimental Results */}
+              {currentProject.experimentalResults && currentProject.experimentalResults.length > 0 && (
+                <div className="details-section">
+                  <h2>Experimental Results</h2>
+                  <div className="research-results-table">
+                    {currentProject.experimentalResults.map((item, idx) => (
+                      <div className="research-result-row" key={idx}>
+                        <span className="research-result-label">{item.evaluation}</span>
+                        <span className={`research-result-value ${item.highlight === 'warn' ? 'is-highlight' : ''}`}>
+                          {item.result}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  {currentProject.experimentalNote && (
+                    <p className="research-note">{currentProject.experimentalNote}</p>
+                  )}
+                </div>
+              )}
+
+              {/* Research Contribution */}
+              {currentProject.researchContribution && (
+                <div className="details-section">
+                  <h2>Research Contribution</h2>
+                  <div className="research-contribution-box">
+                    <p>{currentProject.researchContribution}</p>
+                  </div>
                 </div>
               )}
 

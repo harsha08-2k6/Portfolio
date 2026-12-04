@@ -142,6 +142,48 @@ export default {
         }
       ],
       group: 'details',
+    },
+    {
+      name: 'researchDatasets',
+      title: 'Research Datasets (Optional)',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            { name: 'dataset', title: 'Dataset Name', type: 'string' },
+            { name: 'records', title: 'Records / Size', type: 'string' }
+          ]
+        }
+      ],
+      group: 'details',
+    },
+    {
+      name: 'experimentalResults',
+      title: 'Experimental Results (Optional)',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            { name: 'evaluation', title: 'Evaluation Metric / Setup', type: 'string' },
+            { name: 'result', title: 'Result', type: 'string' }
+          ]
+        }
+      ],
+      group: 'details',
+    },
+    {
+      name: 'experimentalNote',
+      title: 'Experimental Results Note (Optional)',
+      type: 'text',
+      group: 'details',
+    },
+    {
+      name: 'researchContribution',
+      title: 'Research Contribution (Optional)',
+      type: 'text',
+      group: 'details',
     }
   ]
 }
