@@ -3,6 +3,7 @@ import heroPng from '../assets/hero.png'
 import heroWebp from '../assets/hero.webp'
 import TextBoxReveal from './TextBoxReveal'
 import MusicToggleButton from './MusicToggleButton'
+import ExploreCityButton from './ExploreCityButton'
 
 export default function Hero({ isReady = true }) {
   const [roleIndex, setRoleIndex] = useState(0)
@@ -56,6 +57,7 @@ export default function Hero({ isReady = true }) {
 
   return (
     <section className="hero" id="hero">
+      <ExploreCityButton />
       <div className="hero-inner">
 
         {/* LEFT: greeting + name + headline */}

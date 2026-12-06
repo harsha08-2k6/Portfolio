@@ -1,0 +1,188 @@
+/* ==========================================================================
+   EXPLORE 3D CITY BUTTON (Top-Right of Hero Section)
+   ========================================================================== */
+
+.explore-city-btn {
+  position: absolute;
+  top: 20px;
+  right: 3rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 8px 14px 8px 12px;
+  border-radius: 9999px;
+  background: rgba(17, 21, 24, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--white, #ffffff);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.25s ease;
+}
+
+.explore-city-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(17, 21, 24, 0.9);
+  border-color: rgba(120, 237, 149, 0.42);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.48),
+    0 0 20px rgba(120, 237, 149, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.explore-city-btn:active {
+  transform: translateY(0);
+}
+
+.explore-city-btn:focus-visible {
+  outline: 2px solid var(--mint, #78ed95);
+  outline-offset: 3px;
+  border-color: var(--mint, #78ed95);
+}
+
+.explore-city-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: rgba(120, 237, 149, 0.1);
+  border: 1px solid rgba(120, 237, 149, 0.22);
+  color: var(--w80, rgba(255, 255, 255, 0.85));
+  flex-shrink: 0;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.explore-city-btn:hover .explore-city-icon-wrap {
+  background: rgba(120, 237, 149, 0.16);
+  border-color: rgba(120, 237, 149, 0.45);
+  color: var(--white, #ffffff);
+  transform: scale(1.05);
+}
+
+.explore-city-logo {
+  display: block;
+  flex-shrink: 0;
+}
+
+.explore-city-beacon {
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  transform-origin: center;
+}
+
+.explore-city-btn:hover .explore-city-beacon {
+  transform: translateY(-0.5px) scale(1.15);
+}
+
+.explore-city-label {
+  color: var(--w80, rgba(255, 255, 255, 0.88));
+  transition: color 0.25s ease;
+}
+
+.explore-city-btn:hover .explore-city-label {
+  color: var(--white, #ffffff);
+}
+
+.explore-city-arrow {
+  color: var(--w50, rgba(255, 255, 255, 0.55));
+  flex-shrink: 0;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 0.25s ease;
+}
+
+.explore-city-btn:hover .explore-city-arrow {
+  color: var(--mint, #78ed95);
+  transform: translate(2px, -2px);
+}
+
+/* Light theme support if ever enabled via data-theme or prefers-color-scheme */
+[data-theme="light"] .explore-city-btn {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+  box-shadow:
+    0 8px 24px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="light"] .explore-city-btn:hover {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(16, 185, 129, 0.45);
+  box-shadow:
+    0 12px 28px rgba(15, 23, 42, 0.12),
+    0 0 16px rgba(16, 185, 129, 0.15);
+}
+
+[data-theme="light"] .explore-city-label {
+  color: #0f172a;
+}
+
+[data-theme="light"] .explore-city-icon-wrap {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.25);
+  color: #0f172a;
+}
+
+[data-theme="light"] .explore-city-arrow {
+  color: rgba(15, 23, 42, 0.55);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .explore-city-btn {
+    top: 14px;
+    right: 1.25rem;
+    padding: 6px 11px 6px 8px;
+    gap: 0.42rem;
+    font-size: 12px;
+  }
+
+  .explore-city-icon-wrap {
+    width: 20px;
+    height: 20px;
+  }
+
+  .explore-city-logo {
+    width: 15px;
+    height: 15px;
+  }
+
+  .explore-city-arrow {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+@media (max-width: 400px) {
+  .explore-city-btn {
+    top: 14px;
+    right: 1rem;
+    padding: 5px 10px 5px 7px;
+    gap: 0.35rem;
+    font-size: 11.5px;
+  }
+}

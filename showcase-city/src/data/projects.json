@@ -1,0 +1,172 @@
+[
+  {
+    "id": "kl-edge",
+    "title": "KL-Edge",
+    "subtitle": "Student Utility & Academic Management Platform",
+    "description": "Full-stack student utility and academic management platform built for K L University students, unifying real-time ERP attendance, timetables, campus navigation, exam seating plans, and Moodle LMS integration.",
+    "category": "EdTech / Full-Stack",
+    "github": "https://github.com/harsha08-2k6/KL-Edge",
+    "demo": "https://kl-edge.vercel.app/",
+    "technologies": [
+      "React 19",
+      "Vite 5",
+      "Tailwind CSS",
+      "React Leaflet",
+      "FastAPI",
+      "Python",
+      "Redis",
+      "Supabase"
+    ],
+    "features": [
+      "Automated 15-minute ERP synchronization with manual refresh",
+      "Exact KL University L/T/P/S weighted attendance calculator",
+      "Dynamic timetables and examination seating plans",
+      "Interactive campus map and routing via React Leaflet",
+      "Moodle LMS integration, student streaks, and leaderboards"
+    ]
+  },
+  {
+    "id": "phishguard",
+    "title": "PhishGuard",
+    "subtitle": "ML URL Phishing Detection & Generalization Research",
+    "description": "Research-oriented machine learning cybersecurity project evaluating 12 lexical URL features across five classifiers (XGBoost, Random Forest, SVM, Decision Tree, Logistic Regression) under cross-dataset distribution shifts.",
+    "category": "Cybersecurity / ML",
+    "github": "https://github.com/harsha08-2k6/PhishGuard",
+    "demo": null,
+    "technologies": [
+      "Python",
+      "Scikit-learn",
+      "XGBoost",
+      "SHAP",
+      "FastAPI",
+      "React",
+      "Pandas",
+      "NumPy"
+    ],
+    "features": [
+      "URL-only analysis extracting 12 lexical features without webpage crawling",
+      "Benchmarking across PhiUSIIL (99.66% domain-disjoint F1) and Wangchuk datasets",
+      "SHAP feature attribution and probability calibration audits",
+      "FastAPI inference backend with interactive React risk dashboard"
+    ]
+  },
+  {
+    "id": "autoops",
+    "title": "AutoOps",
+    "subtitle": "DevOps Automation & Container Management Platform",
+    "description": "Centralized DevOps automation platform for managing Docker containers, monitoring CPU and memory metrics, viewing service logs, and automating operational deployment workflows.",
+    "category": "Cloud & DevOps",
+    "github": "https://github.com/harsha08-2k6/AutoOps",
+    "demo": "https://autoops-fawn.vercel.app",
+    "technologies": [
+      "React",
+      "JavaScript",
+      "Node.js",
+      "Express",
+      "Docker",
+      "REST APIs"
+    ],
+    "features": [
+      "Docker container status monitoring and lifecycle management",
+      "Real-time CPU, memory, and system resource visualization",
+      "Automated workflow execution engine for repetitive DevOps tasks",
+      "Centralized container logs and troubleshooting interface"
+    ]
+  },
+  {
+    "id": "fintrack",
+    "title": "FinTrack",
+    "subtitle": "Enterprise Financial Expense Analytics & Budget System",
+    "description": "Distributed personal and corporate financial expense analytics platform built on a Spring Cloud microservices architecture with a React 18 dashboard and PostgreSQL persistence.",
+    "category": "Microservices / FinTech",
+    "github": "https://github.com/harsha08-2k6/FinTrack-F",
+    "demo": null,
+    "technologies": [
+      "Spring Boot 3",
+      "Spring Cloud",
+      "React 18",
+      "Vite 5",
+      "PostgreSQL",
+      "Docker"
+    ],
+    "features": [
+      "Spring Cloud Gateway, Eureka Discovery Server, and OpenFeign routing",
+      "Real-time expense tracking and savings goal management",
+      "Automated Gmail SMTP alerts and password recovery",
+      "Predictive stock trajectory forecasting"
+    ]
+  },
+  {
+    "id": "nexdeploy",
+    "title": "NexDeploy",
+    "subtitle": "Self-Hosted Container Deployment Control Plane",
+    "description": "Self-service application deployment platform that inspects GitHub repositories, synthesizes multi-stage Dockerfiles and GitHub Actions CI/CD pipelines, publishes to GHCR, and deploys locally via Docker Desktop.",
+    "category": "DevOps & Infrastructure",
+    "github": "https://github.com/harsha08-2k6/NexDeploy",
+    "demo": null,
+    "technologies": [
+      "Python",
+      "FastAPI",
+      "React 18",
+      "PostgreSQL",
+      "Docker",
+      "GitHub Actions",
+      "GHCR",
+      "Prometheus",
+      "Grafana"
+    ],
+    "features": [
+      "Automatic framework detection and multi-stage Dockerfile synthesis",
+      "Automated GitHub Actions CI/CD and GHCR image publishing",
+      "Outbound-only Windows deployment agent for Docker Desktop",
+      "Prometheus, Grafana, and Nginx observability stack"
+    ]
+  },
+  {
+    "id": "careerpilot-ai",
+    "title": "CareerPilot AI",
+    "subtitle": "AI Internship Discovery & Resume Tailoring Platform",
+    "description": "Full-stack AI career assistant featuring PDF/DOCX resume parsing, hybrid deterministic + AI job matching, side-by-side resume tailoring diffs, and an 11-stage Kanban application tracker.",
+    "category": "AI / Full-Stack",
+    "github": "https://github.com/harsha08-2k6/CareerPilot-AI",
+    "demo": null,
+    "technologies": [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "FastAPI",
+      "PostgreSQL",
+      "Celery",
+      "Redis"
+    ],
+    "features": [
+      "Structured PDF/DOCX resume parsing without inventing candidate facts",
+      "Weighted hybrid matching engine with eligibility enforcement",
+      "Side-by-side resume diff studio with ATS-friendly PDF/DOCX export",
+      "11-stage Kanban application tracker and controlled Playwright runner"
+    ]
+  },
+  {
+    "id": "contextiq",
+    "title": "ContextIQ",
+    "subtitle": "AI Document Intelligence & Verifiable Knowledge Assistant",
+    "description": "Enterprise-grade RAG document intelligence platform enabling users to query private PDF, Markdown, and TXT knowledge bases with strictly grounded, clickable page-level citations.",
+    "category": "AI / RAG",
+    "github": "https://github.com/harsha08-2k6/ContextIQ",
+    "demo": null,
+    "technologies": [
+      "FastAPI",
+      "React 19",
+      "Vite",
+      "Qdrant",
+      "Python",
+      "Tailwind CSS"
+    ],
+    "features": [
+      "Strict groundedness mapping every claim to verified document chunks",
+      "Explicit abstention when uploaded documents lack the answer",
+      "Qdrant vector store with SSE streaming chat and evaluation lab",
+      "JWT authentication and per-tenant document isolation"
+    ]
+  }
+]

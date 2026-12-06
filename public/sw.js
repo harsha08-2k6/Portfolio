@@ -48,6 +48,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Never intercept /city or /city/ so the standalone 3D city app handles its own routes and never falls back to root index.html
+  if (url.pathname === '/city' || url.pathname.startsWith('/city/')) {
+    return;
+  }
+
   // Exclude hot-reload files and WebSocket connections
   if (url.pathname.includes('hot-update') || url.pathname.includes('vite') || url.protocol === 'ws:') {
     return;
