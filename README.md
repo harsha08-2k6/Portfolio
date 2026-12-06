@@ -11,6 +11,8 @@
 [![Animations](https://img.shields.io/badge/Animations-GSAP_3.15-88CE02?logo=greensock&logoColor=white)](https://greensock.com/gsap/)
 [![Email Service](https://img.shields.io/badge/Email-EmailJS_Browser-FF9900)](https://www.emailjs.com/)
 [![PWA](https://img.shields.io/badge/PWA-Offline_Ready-5A0FC8)](https://web.dev/progressive-web-apps/)
+[![3D WebGL](https://img.shields.io/badge/3D-Three.js_%2B_R3F-000000?logo=threedotjs&logoColor=white)](https://threejs.org/)
+[![Cloudflare Workers](https://img.shields.io/badge/Edge-Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
 [![Deployment](https://img.shields.io/badge/Vercel-Deployed-000000?logo=vercel&logoColor=white)](https://sivaharshavardhanreddys-portfolio.vercel.app/)
 
 **Live Application:** [https://sivaharshavardhanreddys-portfolio.vercel.app/](https://sivaharshavardhanreddys-portfolio.vercel.app/)  
@@ -21,13 +23,13 @@
 
 **Siva Harsha's Portfolio** is a high-performance, full-stack personal portfolio, creative showcase, and headless CMS content platform built for **Tamlampudi Siva Harsha Vardhan Reddy** — Full Stack Developer, Video Editor, and Cybersecurity Enthusiast.
 
-Unlike conventional static resume pages, this portfolio functions as an interactive web experience. It combines 2D rigid-body physics simulations (`matter-js`), cursor-tracking spring mechanics (`framer-motion`), procedural canvas character animations (`gsap`), background ambient audio with real-time animated waveform visualizers, dynamic headless content management via embedded **Sanity Studio v3**, and offline-first Progressive Web App (PWA) resilience with automated build-time cache manifest generation.
+Unlike conventional static resume pages, this portfolio functions as an interactive web experience. It combines 2D rigid-body physics simulations (`matter-js`), cursor-tracking spring mechanics (`framer-motion`), procedural canvas character animations (`gsap`), an explorable **3D WebGL Portfolio City** (`three` / `@react-three/fiber` at `/city`), background ambient audio with real-time animated waveform visualizers, dynamic headless content management via embedded **Sanity Studio v3**, and offline-first Progressive Web App (PWA) resilience with automated build-time cache manifest generation.
 
 ---
 
 ## 🏛️ System Architecture
 
-The application is structured into a React single-page frontend with micro-animations and physics layers, an embedded Sanity Studio v3 dashboard running under `/studio`, cloud-based Sanity Content Lake storage with GROQ querying, and a serverless EmailJS dispatch pipeline.
+The application is structured into a React single-page frontend with micro-animations and physics layers, a standalone **3D Portfolio City** WebGL app mounted at `/city`, an embedded Sanity Studio v3 dashboard running under `/studio`, cloud-based Sanity Content Lake storage with GROQ querying, and a serverless EmailJS dispatch pipeline.
 
 ```mermaid
 flowchart TD
@@ -35,16 +37,21 @@ flowchart TD
 
     subgraph Client["React 19 + Vite Frontend SPA"]
         Navbar["Floating Capsule Navbar (Framer Motion)"]
-        Preloader["Multilingual SVG Preloader (Skiper8)"]
         Hero["Hero & Word-by-Word Reveal (TextBoxReveal)"]
+        CityCTA["Explore 3D City CTA (ExploreCityButton)"]
         Audio["Ambient Audio & Waveform Equalizer (MusicToggleButton)"]
         Matrix["System Core Technical Arsenal"]
-        Showcase["Spring Physics Project Card (Skiper80)"]
+        Showcase["Featured Projects (Top 3) & Spring Card (Skiper80)"]
         Physics["FolderFloat 2D Rigid Physics (Matter.js)"]
         Reels["Hover Video Showreels & Media Lightbox"]
-        Details["Project Case Studies & Bash Architecture"]
+        Details["Case Studies, PhishGuard Research & Code Trees"]
         ContactForm["Start Project Form & Toast Alerts"]
-        PWA["PWA Service Worker & Offline Sync (sw.js)"]
+        PWA["PWA Service Worker & Offline Auto-Reconnect (sw.js)"]
+    end
+
+    subgraph City3D["Showcase City 3D App (/city)"]
+        R3F["React 18 + Three.js / React Three Fiber"]
+        CityWorld["Interactive Coastline, Landmarks, HUD & Ambient Audio"]
     end
 
     subgraph CMS["Sanity Headless CMS"]
@@ -55,14 +62,16 @@ flowchart TD
         CDN["Sanity Global Edge CDN & Image Pipeline"]
     end
 
-    subgraph Services["External Services & APIs"]
+    subgraph Services["External Services & Hosting"]
         EmailJS["EmailJS Browser Dispatch (Direct Inbox)"]
-        VercelCDN["Vercel Edge Network Routing (vercel.json)"]
+        EdgeHost["Vercel & Cloudflare Workers (vercel.json / wrangler.jsonc)"]
         GoogleFonts["Google Fonts CDN (Bebas Neue, Outfit, Inter)"]
     end
 
-    User --> Preloader
-    Preloader --> Hero
+    User --> Hero
+    Hero --> CityCTA
+    CityCTA -->|/city| R3F
+    R3F --> CityWorld
     Hero --> Audio
     Hero --> Matrix
     Matrix --> Showcase
@@ -82,9 +91,10 @@ flowchart TD
     DataLake --> CDN
     CDN --> Client
 
-    User --> VercelCDN
-    VercelCDN -->|/studio/*| Studio
-    VercelCDN -->|/*| Client
+    User --> EdgeHost
+    EdgeHost -->|/studio/*| Studio
+    EdgeHost -->|/city/*| R3F
+    EdgeHost -->|/*| Client
 ```
 
 *The diagram represents the principal application architecture, CMS data pipelines, and client-side physics runtimes.*
@@ -92,6 +102,11 @@ flowchart TD
 ---
 
 ## ✨ Key Capabilities
+
+### 🌆 Interactive 3D Portfolio City (`showcase-city` at `/city`)
+- **Full WebGL World:** Standalone React 18 + Three.js (`@react-three/fiber`, `@react-three/drei`) 3D city experience launched from the Hero's `ExploreCityButton` or directly at `/city`.
+- **Rich Interactive Districts:** Features custom coastline beaches, water shaders, skyscrapers, landmarks, an amusement park, waterfront dining, a football match, dedicated character navigation, and a 3D HUD with project inspection panels and ambient audio tracks.
+- **Seamless Build & Routing Integration:** `vite.config.js` proxies `/city` during development, `postbuild.js` builds `showcase-city` into `dist/city/` (enforcing Cloudflare Workers' 25 MiB per-file limit), and `public/sw.js` bypasses `/city` routes so the 3D app manages its own navigation.
 
 ### 🪐 2D Rigid-Body Physics Engine (`FolderFloat`)
 - **Matter.js Physical World:** Interactive floating notes powered by 2D physics engine `matter-js` with gravity calculations, restitution bounce, inertia, and drift forces.
@@ -120,7 +135,8 @@ flowchart TD
 - **Keyboard-Navigated Lightbox:** Fullscreen modal lightbox supporting arrow keys (`ArrowLeft`, `ArrowRight`) to cycle through multi-image galleries and `Escape` to close.
 
 ### 💻 Comprehensive Case Studies & Architecture Breakdown
-- **Code Structure File Trees:** Interactive terminal bash-style code editors displaying project directory structures with macOS window controls.
+- **Streamlined Project Showcase:** Displays the top 3 featured projects on the homepage with a full archive view (`AllProjects`), refined card layouts, and interactive case studies.
+- **PhishGuard Research View & Code Trees:** Includes dedicated research views (such as PhishGuard) alongside terminal bash-style code editors displaying project directory structures with macOS window controls.
 - **Challenges & Solutions Matrix:** Dedicated sections highlighting real-world engineering hurdles and architectural resolutions for each project.
 - **Dynamic Markdown Parsing:** Employs `react-markdown` and `rehype-raw` for rich markdown formatting.
 
@@ -130,8 +146,8 @@ flowchart TD
 - **Persistent WhatsApp CTA:** Floating direct link initiating instant messaging with pre-composed inquiries.
 
 ### ⚡ Progressive Web App (PWA) & Offline Resilience
-- **Automated Postbuild Cache Injection:** Custom `postbuild.js` pipeline automatically analyzes hashed assets in `dist/assets` and injects them into `dist/sw.js`.
-- **Live Connection State Detection:** Native `online` / `offline` event listeners display a custom offline error screen with retry capabilities.
+- **Automated Postbuild Cache Injection:** Custom `postbuild.js` pipeline automatically analyzes hashed assets in `dist/assets` and injects them into `dist/sw.js`, while excluding `/city` routes from root SPA fallback.
+- **Modern Offline UI & Auto-Reconnect:** Native `online` / `offline` event listeners render a redesigned dark-themed offline screen with automatic connection restoration and retry capabilities.
 - **Error Simulation Mode:** Includes a dev-mode simulation bar (`?dev=true`) to test 404, offline, and timeout states interactively.
 
 ### 📊 Live GitHub Statistics & Telemetry (`GitHubStats`)
@@ -157,6 +173,7 @@ flowchart TD
 | Layer | Technologies | Purpose |
 |---|---|---|
 | **Frontend Framework** | React 19 (`react`, `react-dom` `^19.2.6`) | Component-based, concurrent rendering UI architecture |
+| **3D WebGL City (`/city`)** | Three.js (`^0.171.0`), `@react-three/fiber` (`^8.16.2`), `@react-three/drei` (`^9.107.2`) | Interactive 3D portfolio city with custom shaders, landmarks, and HUD |
 | **Build Tool & Bundler** | Vite 8 (`^8.0.12`), `@vitejs/plugin-react` | Ultra-fast development server, HMR, and Rollup build pipeline |
 | **Physics Engine** | Matter.js (`^0.20.0`) | 2D rigid-body physical simulations, drift forces, collisions, and drag dynamics |
 | **Motion & Spring Physics** | Framer Motion (`^14.3.0`) | Smooth spring cursor tracking, modal layout transitions, and entrance/exit animations |
@@ -167,8 +184,8 @@ flowchart TD
 | **Communications** | `@emailjs/browser` (`^5.0.2`) | Serverless client-side email dispatching for project inquiry forms |
 | **Iconography** | Lucide React (`^1.59.0`), Custom SVG Sprites | Clean, scalable vector icons across modals, buttons, and links |
 | **Styling & Design System** | Vanilla CSS, CSS Variables, Glassmorphism | Bespoke dark cyberpunk theme, micro-animations, and responsive layouts |
-| **PWA & Offline** | Service Worker (`sw.js`), `postbuild.js` | Automated asset caching, offline fallback screen, and network listeners |
-| **Hosting & Routing** | Vercel (`vercel.json`) | Global CDN hosting, multi-service rewrites between React SPA and Sanity Studio |
+| **PWA & Offline** | Service Worker (`sw.js`), `postbuild.js` | Automated asset caching, `/city` build bundling, and offline auto-reconnect |
+| **Hosting & Routing** | Cloudflare Workers (`wrangler.jsonc`), Vercel (`vercel.json`) | Edge deployment, SPA fallback routing, and multi-service rewrites |
 | **Version Control** | Git, GitHub | Distributed version control and CI/CD deployment pipelines |
 
 ---
@@ -203,6 +220,8 @@ portfolio-react/
 │   │   ├── Contact.jsx          # Contact footer with magnetic CTA buttons
 │   │   ├── Cursor.jsx           # Custom glowing cursor follower
 │   │   ├── Demos.jsx            # Video showcase reels with sound controls
+│   │   ├── ExploreCityButton.css# Styling for 3D city launch CTA
+│   │   ├── ExploreCityButton.jsx# Hero CTA launching the /city 3D experience
 │   │   ├── Footer.jsx           # Compact footer branding
 │   │   ├── GitHubStats.css      # Mint-themed GitHub widget styling
 │   │   ├── GitHubStats.jsx      # Live GitHub statistics & 365-day commit heatmap
@@ -219,6 +238,8 @@ portfolio-react/
 │   │   ├── Skiper8Preloader.jsx # Multilingual greeting loader with SVG slide-up
 │   │   ├── StartProject.jsx     # Project inquiry form powered by EmailJS
 │   │   ├── TechnicalArsenal.jsx # System core interactive skill matrix
+│   │   ├── TerminalPlayground.css# Interactive terminal styling
+│   │   ├── TerminalPlayground.jsx# Interactive terminal component
 │   │   ├── TextBoxReveal.jsx    # Word-by-word tokenized reveal animation
 │   │   └── WhatsAppFloat.jsx    # Persistent floating WhatsApp connect button
 │   ├── hooks/
@@ -229,6 +250,16 @@ portfolio-react/
 │   ├── index.css                # Global styles, typography & color variables
 │   ├── main.jsx                 # Application entry point
 │   └── sanityClient.js          # Sanity client reference instance
+│
+├── showcase-city/               # Standalone 3D WebGL Portfolio City (/city)
+│   ├── public/audio/            # Ambient audio tracks for the 3D city
+│   ├── src/
+│   │   ├── audio/               # AudioManager for 3D soundscapes
+│   │   ├── city/                # Three.js / R3F city world, shaders, buildings & attractions
+│   │   ├── components/          # City HUD, WelcomeScreen, ProjectDetailsPanel, UniverseScene
+│   │   └── data/                # City portfolio data & projects.json
+│   ├── package.json             # Showcase City dependencies (React 18, Three.js, R3F)
+│   └── vite.config.js           # Standalone Vite config with /city/ base path
 │
 ├── studio/                      # Embedded Sanity Studio v3 project
 │   ├── schemaTypes/             # Sanity data schemas
@@ -241,9 +272,10 @@ portfolio-react/
 │
 ├── index.html                   # HTML template with font preloads & Netlify form
 ├── package.json                 # Root dependencies and npm scripts
-├── postbuild.js                 # Service worker cache manifest generator
+├── postbuild.js                 # Builds showcase-city into dist/city & injects SW cache manifest
 ├── vercel.json                  # Multi-service proxy & routing configuration
-└── vite.config.js               # Vite build config with Rollup chunk splitting
+├── vite.config.js               # Vite build config with /city middleware & Rollup chunking
+└── wrangler.jsonc               # Cloudflare Workers deployment configuration
 ```
 
 ---
@@ -298,16 +330,19 @@ npm run dev
 
 ---
 
-### Option C: Production Build & PWA Testing
+### Option C: Production Build, 3D City & Edge Preview
 
-To test the production build with automated service worker cache injection:
+To build the main portfolio, bundle `showcase-city` into `dist/city/`, inject the service worker manifest, and preview via Cloudflare Wrangler:
 
 ```bash
-# 1. Run Vite build and execute postbuild.js
+# 1. Run Vite build and execute postbuild.js (builds root + showcase-city)
 npm run build
 
-# 2. Preview the compiled production build
+# 2. Preview locally with Cloudflare Wrangler
 npm run preview
+
+# 3. Deploy to Cloudflare Workers
+npm run deploy
 ```
 
 ---
@@ -316,8 +351,8 @@ npm run preview
 
 | Module | Primary Responsibility |
 |---|---|
-| **Skiper8Preloader** | Cycles multilingual greetings and triggers an elastic SVG curved-path slide-up exit transition |
-| **Hero & TextBoxReveal** | Runs typewriter title loops, word-by-word tokenized reveals, and hosts the ambient music toggle |
+| **ExploreCityButton & Showcase City** | Launches the standalone React Three Fiber / Three.js 3D portfolio city at `/city` |
+| **Hero & TextBoxReveal** | Runs typewriter title loops, word-by-word tokenized reveals, and hosts the ambient music toggle & 3D city CTA |
 | **MusicToggleButton** | Manages background audio playback (`/song.mp3`) and animates equalizer bars in real time |
 | **TechnicalArsenal** | Interactive matrix displaying technical skills with cross-category synchronized glowing highlights |
 | **Skiper80Showcase** | Follows cursor via Framer Motion spring physics with drag-to-inspect and modal case study triggers |
@@ -393,7 +428,7 @@ The project uses Vercel's multi-service architecture via [`vercel.json`](file://
 
 - [x] **Live GitHub Statistics Widget:** Real-time commit counter, live 365-day contribution heatmap, total stars, and repository activity fetched directly via GitHub REST API.
 - [x] **Floating Capsule Navbar:** Frosted-glass pill navbar with adaptive scroll visibility, Framer Motion spring layout transitions, and page-synced navigation.
-- [ ] **Interactive 3D WebGL Hero:** Three.js / React Three Fiber interactive 3D model replacing 2D imagery.
+- [x] **Interactive 3D WebGL Portfolio City (`/city`):** Three.js / React Three Fiber interactive 3D city experience launched from the Hero.
 - [ ] **Technical Blog via Sanity:** Dedicated engineering blog section powered by Sanity CMS schemas.
 - [ ] **Theme Customizer:** Accent color picker allowing visitors to switch between cyber-mint, electric-purple, and sunset-amber palettes.
 
