@@ -22,7 +22,6 @@ import {
   SlidersHorizontal,
   Music2,
 } from 'lucide-react';
-import { DISTRICTS } from '../data/portfolioData';
 
 export default function CityHUD({
   environmentMode = 'day',
@@ -39,8 +38,6 @@ export default function CityHUD({
   autoTour = false,
   onToggleAutoTour,
   onReplayConstruction,
-  activeDistrict,
-  onSelectDistrict,
   onOpenSection,
   onZoomIn,
   onZoomOut,
@@ -266,33 +263,6 @@ export default function CityHUD({
               </button>
             ))}
           </nav>
-
-          {/* Colorful district/category indicator orbs */}
-          <div
-            className="hidden sm:flex items-center gap-1.5 rounded-xl border border-[#cfe3da]/20 bg-[#0d261c]/85 px-2.5 py-2 shadow-lg shadow-black/30 backdrop-blur-md"
-            role="group"
-            aria-label="City districts"
-          >
-            {DISTRICTS.map((district) => {
-              const isActive = activeDistrict?.id === district.id;
-              return (
-                <button
-                  key={district.id}
-                  type="button"
-                  onClick={() => onSelectDistrict(district)}
-                  title={`${district.name} — ${district.description}`}
-                  aria-label={`Focus ${district.name}`}
-                  className={`relative h-3.5 w-3.5 rounded-full transition-transform duration-200 hover:scale-125 ${
-                    isActive ? 'scale-125 ring-2 ring-[#eef6f2]/80 ring-offset-2 ring-offset-[#0d261c]' : 'opacity-85 hover:opacity-100'
-                  }`}
-                  style={{
-                    backgroundColor: district.color,
-                    boxShadow: `0 0 8px ${district.color}80`,
-                  }}
-                />
-              );
-            })}
-          </div>
         </div>
       </div>
 

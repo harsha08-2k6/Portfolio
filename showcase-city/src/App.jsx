@@ -184,12 +184,6 @@ export default function App() {
     }
   }, []);
 
-  const handleSelectDistrict = useCallback((district) => {
-    setSelectedLocation(null);
-    setActiveModal(null);
-    setActiveDistrict(district);
-  }, []);
-
   const handleOpenSection = useCallback((sectionId) => {
     if (sectionId === 'skills') {
       const skillsBuilding = CITY_LOCATIONS.find((loc) => loc.id === 'skills-tower');
@@ -281,8 +275,6 @@ export default function App() {
           autoTour={autoTour}
           onToggleAutoTour={() => setAutoTour((prev) => !prev)}
           onReplayConstruction={handleReplayConstruction}
-          activeDistrict={activeDistrict}
-          onSelectDistrict={handleSelectDistrict}
           onOpenSection={handleOpenSection}
           onZoomIn={() => sendCameraCommand('zoomIn')}
           onZoomOut={() => sendCameraCommand('zoomOut')}
