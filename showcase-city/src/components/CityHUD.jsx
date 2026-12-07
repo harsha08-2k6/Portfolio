@@ -23,6 +23,19 @@ import {
   Music2,
 } from 'lucide-react';
 
+const PRODUCTION_PORTFOLIO_URL = 'https://sivaharshavardhanreddys-portfolio.vercel.app/';
+
+function getPortfolioHomeUrl() {
+  const configured = import.meta.env?.VITE_PORTFOLIO_URL?.trim();
+  if (configured) return configured;
+
+  if (typeof window === 'undefined') return '/';
+  if (window.location.port === '3000') {
+    return `${window.location.protocol}//${window.location.hostname}:5173/`;
+  }
+  return '/';
+}
+
 export default function CityHUD({
   environmentMode = 'day',
   onChangeEnvironmentMode,
@@ -52,6 +65,21 @@ export default function CityHUD({
   const trackTitle = audioState?.currentTrack?.title || 'Chill Wave';
   const musicVolPct = Math.round((audioState?.musicVolume ?? 0.38) * 100);
   const sfxVolPct = Math.round((audioState?.sfxVolume ?? 0.45) * 100);
+
+  const homeUrl = getPortfolioHomeUrl();
+
+  const handleGoHome = async (e) => {
+    // When running standalone on port 3000, verify local main portfolio is reachable or fallback to production URL
+    if (typeof window !== 'undefined' && window.location.port === '3000' && !import.meta.env?.VITE_PORTFOLIO_URL) {
+      e.preventDefault();
+      try {
+        await fetch(homeUrl, { mode: 'no-cors' });
+        window.location.assign(homeUrl);
+      } catch {
+        window.location.assign(PRODUCTION_PORTFOLIO_URL);
+      }
+    }
+  };
 
   return (
     <div className="pointer-events-none fixed inset-0 z-40 flex flex-col justify-between p-3 sm:p-5 select-none">
@@ -371,15 +399,15 @@ export default function CityHUD({
           )}
 
           <div className="flex items-center gap-1 rounded-full border border-[#cfe3da]/20 bg-[#0d261c]/85 px-2 py-1.5 shadow-xl shadow-black/40 backdrop-blur-md">
-            <button
-              type="button"
-              onClick={onResetCamera}
+            <a
+              href={homeUrl}
+              onClick={handleGoHome}
               className="flex h-9 w-9 items-center justify-center rounded-full text-[#cfe3da] transition-colors hover:bg-[#163f2f] hover:text-[#eef6f2]"
-              title="Home / Reset View"
-              aria-label="Home / Reset View"
+              title="Back to Portfolio"
+              aria-label="Back to Main Portfolio"
             >
               <Home className="h-4 w-4" />
-            </button>
+            </a>
 
             <button
               type="button"

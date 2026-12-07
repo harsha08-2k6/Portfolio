@@ -36,6 +36,7 @@ export default class AudioManager {
 
     this.tracks = MUSIC_TRACKS;
     this.currentTrackIndex = 0;
+    this.failedTrackIndices = new Set();
     this.activeDeck = null;
     this.fadingDeck = null;
     this.fadeTimer = null;
@@ -52,6 +53,58 @@ export default class AudioManager {
     this.listeners = new Set();
   }
 
+  _canPlaySfx() {
+    return (
+      !this.disposed &&
+      this.isPlaying &&
+      !this.muted &&
+      this.sfxVolume > 0.01 &&
+      Boolean(this.ctx) &&
+      Boolean(this.sfxGain)
+    );
+  }
+
+  _stopBirdScheduler() {
+    if (this.birdTimer) {
+      clearTimeout(this.birdTimer);
+      this.birdTimer = null;
+    }
+  }
+
+  _syncSfxState() {
+    if (this.disposed) return;
+
+    const shouldBeActive = this.isPlaying && !this.muted;
+
+    if (!shouldBeActive) {
+      this._stopBirdScheduler();
+      if (this.ctx && this.masterGain) {
+        const now = this.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setValueAtTime(0, now);
+      }
+      if (this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => {});
+      }
+      return;
+    }
+
+    if (!this.ctx) {
+      this._initSfxContext();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    if (this.ctx && this.masterGain) {
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setTargetAtTime(1, now, 0.03);
+    }
+    if (!this.birdTimer) {
+      this._scheduleBird();
+    }
+  }
+
   _detachUnlockListeners() {
     if (!this._unlockHandler || typeof window === 'undefined') return;
     window.removeEventListener('pointerdown', this._unlockHandler, true);
@@ -65,9 +118,6 @@ export default class AudioManager {
     this._unlockHandler = () => {
       this._detachUnlockListeners();
       if (this.disposed) return;
-      if (this.ctx?.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
       if (this.pendingAutoplayUnlock && this.activeDeck && !this.isPlaying) {
         this.pendingAutoplayUnlock = false;
         this.activeDeck.muted = this.muted;
@@ -77,10 +127,17 @@ export default class AudioManager {
           .then(() => {
             if (!this.disposed) {
               this.isPlaying = true;
+              this._syncSfxState();
               this._emit();
             }
           })
-          .catch(() => {});
+          .catch(() => {
+            if (!this.disposed) {
+              this.isPlaying = false;
+              this._syncSfxState();
+              this._emit();
+            }
+          });
       }
     };
     window.addEventListener('pointerdown', this._unlockHandler, { capture: true, passive: true });
@@ -113,31 +170,27 @@ export default class AudioManager {
   start() {
     if (this.disposed) return;
     if (this.started) {
-      if (this.ctx?.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
       if (!this.isPlaying && !this.activeDeck) {
         this._playTrack(this.currentTrackIndex, false);
+      } else {
+        this._syncSfxState();
       }
       return;
     }
 
     this.started = true;
-    this._initSfxContext();
     this._playTrack(this.currentTrackIndex, false);
   }
 
   _initSfxContext() {
+    if (this.ctx || this.disposed) return;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
 
     this.ctx = new AudioCtx();
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
-    }
 
     this.masterGain = this.ctx.createGain();
-    this.masterGain.gain.value = this.muted ? 0 : 1;
+    this.masterGain.gain.value = this.isPlaying && !this.muted ? 1 : 0;
     this.masterGain.connect(this.ctx.destination);
 
     this.ambienceGain = this.ctx.createGain();
@@ -149,7 +202,15 @@ export default class AudioManager {
     this.sfxGain.connect(this.masterGain);
 
     this._startAmbienceBed();
-    this._scheduleBird();
+
+    if (!this.isPlaying || this.muted) {
+      this.ctx.suspend().catch(() => {});
+    } else {
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      this._scheduleBird();
+    }
   }
 
   _createDeck(track, index) {
@@ -166,10 +227,26 @@ export default class AudioManager {
 
     const onError = () => {
       if (this.disposed || this.activeDeck !== audio) return;
+      this.failedTrackIndices.add(index);
+
+      // Avoid infinite retry loops if all tracks fail to load
+      if (this.failedTrackIndices.size >= this.tracks.length) {
+        this.isPlaying = false;
+        this.pendingAutoplayUnlock = false;
+        this._detachUnlockListeners();
+        this._syncSfxState();
+        this._emit();
+        return;
+      }
+
       const nextIdx = (index + 1) % this.tracks.length;
-      if (nextIdx !== index) {
+      if (nextIdx !== index && !this.failedTrackIndices.has(nextIdx)) {
         this.currentTrackIndex = nextIdx;
         this._playTrack(nextIdx, false);
+      } else {
+        this.isPlaying = false;
+        this._syncSfxState();
+        this._emit();
       }
     };
 
@@ -212,6 +289,7 @@ export default class AudioManager {
     const incoming = this._createDeck(track, safeIndex);
     this.activeDeck = incoming;
     this.isPlaying = true;
+    this._syncSfxState();
     this._emit();
 
     const targetVol = this.muted ? 0 : this.musicVolume;
@@ -225,13 +303,15 @@ export default class AudioManager {
           this._detachUnlockListeners();
           if (!this.isPlaying) {
             this.isPlaying = true;
-            this._emit();
           }
+          this._syncSfxState();
+          this._emit();
         })
         .catch(() => {
           if (this.disposed || this.activeDeck !== incoming) return;
           this.isPlaying = false;
           this.pendingAutoplayUnlock = true;
+          this._syncSfxState();
           this._attachUnlockListeners();
           this._emit();
         });
@@ -246,7 +326,7 @@ export default class AudioManager {
       handlePlayPromise(incoming.play());
 
       this.fadeTimer = setInterval(() => {
-        if (this.disposed) {
+        if (this.disposed || !this.isPlaying) {
           this._clearFade();
           return;
         }
@@ -291,27 +371,29 @@ export default class AudioManager {
     }
 
     if (this.isPlaying) {
+      this._clearFade();
       this.activeDeck.pause();
       this.isPlaying = false;
       this.pendingAutoplayUnlock = false;
       this._detachUnlockListeners();
+      this._syncSfxState();
+      this._emit();
     } else {
-      if (this.ctx?.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
       this.pendingAutoplayUnlock = false;
       this._detachUnlockListeners();
       this.activeDeck.muted = this.muted;
       this.activeDeck.volume = this.muted ? 0 : this.musicVolume;
+      this.isPlaying = true;
+      this._syncSfxState();
+      this._emit();
       this.activeDeck.play().catch(() => {
         if (!this.disposed) {
           this.isPlaying = false;
+          this._syncSfxState();
           this._emit();
         }
       });
-      this.isPlaying = true;
     }
-    this._emit();
   }
 
   nextTrack() {
@@ -321,6 +403,7 @@ export default class AudioManager {
       this._emit();
       return;
     }
+    this.failedTrackIndices.clear();
     this._playTrack(this.currentTrackIndex + 1, true);
   }
 
@@ -332,6 +415,7 @@ export default class AudioManager {
       this._emit();
       return;
     }
+    this.failedTrackIndices.clear();
     this._playTrack(this.currentTrackIndex - 1, true);
   }
 
@@ -369,16 +453,14 @@ export default class AudioManager {
     }
     if (this.fadingDeck) {
       this.fadingDeck.muted = this.muted;
+      this.fadingDeck.volume = 0;
     }
-    if (this.ctx && this.masterGain) {
-      const now = this.ctx.currentTime;
-      this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 1, now, 0.06);
-    }
+    this._syncSfxState();
     this._emit();
   }
 
   _startAmbienceBed() {
-    if (!this.ctx || !this.ambienceGain) return;
+    if (!this.ctx || !this.ambienceGain || this.noiseSource) return;
     const sampleRate = this.ctx.sampleRate;
     const bufferSize = sampleRate * 2;
     const buffer = this.ctx.createBuffer(1, bufferSize, sampleRate);
@@ -406,10 +488,14 @@ export default class AudioManager {
   }
 
   _scheduleBird() {
-    if (this.disposed) return;
+    if (this.disposed || !this.isPlaying || this.muted) return;
+    this._stopBirdScheduler();
     const delay = 6000 + Math.random() * 6000;
     this.birdTimer = setTimeout(() => {
-      if (!this.disposed && this.ctx && this.ambienceGain && !this.muted && this.sfxVolume > 0.01) {
+      this.birdTimer = null;
+      if (this.disposed || !this.isPlaying || this.muted) return;
+
+      if (this.ctx && this.ctx.state === 'running' && this.ambienceGain && this.sfxVolume > 0.01) {
         const now = this.ctx.currentTime;
         const base = 1900 + Math.random() * 600;
         [0, 0.14].forEach((offset, idx) => {
@@ -432,7 +518,7 @@ export default class AudioManager {
   }
 
   playConstructionTick() {
-    if (this.disposed || !this.ctx || !this.sfxGain || this.muted || this.sfxVolume <= 0.01) return;
+    if (!this._canPlaySfx() || this.ctx.state !== 'running') return;
     const nowMs = performance.now();
     if (nowMs - this.lastTickAt < 180) return;
     this.lastTickAt = nowMs;
@@ -452,7 +538,7 @@ export default class AudioManager {
   }
 
   playFootballKick() {
-    if (this.disposed || !this.ctx || !this.sfxGain || this.muted || this.sfxVolume <= 0.01) return;
+    if (!this._canPlaySfx() || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
@@ -468,7 +554,7 @@ export default class AudioManager {
   }
 
   playCollision() {
-    if (this.disposed || !this.ctx || !this.sfxGain || this.muted || this.sfxVolume <= 0.01) return;
+    if (!this._canPlaySfx() || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
@@ -484,7 +570,7 @@ export default class AudioManager {
   }
 
   playHorn() {
-    if (this.disposed || !this.ctx || !this.sfxGain || this.muted || this.sfxVolume <= 0.01) return;
+    if (!this._canPlaySfx() || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     [415, 523].forEach((freq) => {
       const osc = this.ctx.createOscillator();
@@ -506,7 +592,7 @@ export default class AudioManager {
   }
 
   playDoor() {
-    if (this.disposed || !this.ctx || !this.sfxGain || this.muted || this.sfxVolume <= 0.01) return;
+    if (!this._canPlaySfx() || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
@@ -523,9 +609,11 @@ export default class AudioManager {
 
   dispose() {
     this.disposed = true;
+    this.isPlaying = false;
     this.pendingAutoplayUnlock = false;
     this._detachUnlockListeners();
     this._clearFade();
+    this._stopBirdScheduler();
     if (this.activeDeck) {
       try {
         this.activeDeck.pause();
@@ -536,13 +624,10 @@ export default class AudioManager {
       }
       this.activeDeck = null;
     }
-    if (this.birdTimer) {
-      clearTimeout(this.birdTimer);
-      this.birdTimer = null;
-    }
     if (this.noiseSource) {
       try {
         this.noiseSource.stop();
+        this.noiseSource.disconnect();
       } catch {
         // Ignore already stopped source
       }
@@ -552,6 +637,9 @@ export default class AudioManager {
       this.ctx.close().catch(() => {});
       this.ctx = null;
     }
+    this.masterGain = null;
+    this.ambienceGain = null;
+    this.sfxGain = null;
     this.listeners.clear();
   }
 }
