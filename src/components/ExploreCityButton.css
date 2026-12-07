@@ -1,16 +1,16 @@
 /* ==========================================================================
-   EXPLORE 3D CITY BUTTON (Top-Right of Hero Section)
+   EXPLORE 3D CITY BUTTON (Fixed Top-Right with Navbar & Logo)
    ========================================================================== */
 
 .explore-city-btn {
-  position: absolute;
+  position: fixed;
   top: 20px;
   right: 3rem;
-  z-index: 60;
+  z-index: 1001;
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 8px 14px 8px 12px;
+  gap: 0.42rem;
+  padding: 5px 11px 5px 8px;
   border-radius: 9999px;
   background: rgba(17, 21, 24, 0.72);
   backdrop-filter: blur(16px);
@@ -21,7 +21,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: var(--white, #ffffff);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1;
@@ -62,8 +62,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   border-radius: 9999px;
   background: rgba(120, 237, 149, 0.1);
   border: 1px solid rgba(120, 237, 149, 0.22);
@@ -85,6 +85,8 @@
 
 .explore-city-logo {
   display: block;
+  width: 13px;
+  height: 13px;
   flex-shrink: 0;
 }
 
@@ -108,6 +110,8 @@
 
 .explore-city-arrow {
   color: var(--w50, rgba(255, 255, 255, 0.55));
+  width: 12px;
+  height: 12px;
   flex-shrink: 0;
   transition:
     transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -154,35 +158,35 @@
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .explore-city-btn {
-    top: 14px;
+    top: 15px;
     right: 1.25rem;
-    padding: 6px 11px 6px 8px;
-    gap: 0.42rem;
-    font-size: 12px;
+    padding: 4px 9px 4px 7px;
+    gap: 0.35rem;
+    font-size: 11px;
   }
 
   .explore-city-icon-wrap {
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
   }
 
   .explore-city-logo {
-    width: 15px;
-    height: 15px;
+    width: 12px;
+    height: 12px;
   }
 
   .explore-city-arrow {
-    width: 13px;
-    height: 13px;
+    width: 11px;
+    height: 11px;
   }
 }
 
 @media (max-width: 400px) {
   .explore-city-btn {
-    top: 14px;
+    top: 15px;
     right: 1rem;
-    padding: 5px 10px 5px 7px;
-    gap: 0.35rem;
-    font-size: 11.5px;
+    padding: 4px 8px 4px 6px;
+    gap: 0.3rem;
+    font-size: 10.5px;
   }
 }

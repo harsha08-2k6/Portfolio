@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import ExploreCityButton from './ExploreCityButton'
 import './Navbar.css'
 
 // Navigation options ordered strictly as per the webpage sections
@@ -134,6 +135,9 @@ export default function Navbar({ navigateToSection, isSubpage = false, subpageAc
           .SHVR
         </a>
       </div>
+
+      {/* Permanent Explore 3D City CTA at top-right */}
+      <ExploreCityButton />
 
       {/* Floating pill navbar appearing on remaining pages/sections */}
       <AnimatePresence>
