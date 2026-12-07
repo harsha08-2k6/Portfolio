@@ -5,6 +5,8 @@ import Hero from './components/Hero'
 import About from './components/About'
 import TechnicalArsenal from './components/TechnicalArsenal'
 import Projects from './components/Projects'
+import CodingDashboard from './components/coding/CodingDashboard'
+import AllProblems from './components/coding/AllProblems'
 import GitHubStats from './components/GitHubStats'
 import Demos from './components/Demos'
 import Contact from './components/Contact'
@@ -20,6 +22,7 @@ import NotFound from './components/NotFound'
 export default function App() {
   const [activeProjectId, setActiveProjectId] = useState(null)
   const [showAllProjects, setShowAllProjects] = useState(false)
+  const [showAllProblems, setShowAllProblems] = useState(false)
   const [showStartProject, setShowStartProject] = useState(false)
   const [showDoc, setShowDoc] = useState(null)
   const [isOnline, setIsOnline] = useState(navigator.onLine)
@@ -44,6 +47,7 @@ export default function App() {
   const navigateToSection = (id) => {
     setActiveProjectId(null)
     setShowAllProjects(false)
+    setShowAllProblems(false)
     setShowStartProject(false)
     setShowDoc(null)
     setTimeout(() => {
@@ -56,8 +60,8 @@ export default function App() {
     }, 50)
   }
 
-  const isSubpage = !isOnline || showDoc !== null || activeProjectId !== null || showAllProjects || showStartProject
-  const subpageActiveSection = (activeProjectId !== null || showAllProjects)
+  const isSubpage = !isOnline || showDoc !== null || activeProjectId !== null || showAllProjects || showAllProblems || showStartProject
+  const subpageActiveSection = (activeProjectId !== null || showAllProjects || showAllProblems)
     ? 'projects'
     : showStartProject
     ? 'contact'
@@ -109,6 +113,19 @@ export default function App() {
             />
             <Footer />
           </>
+        ) : showAllProblems ? (
+          <>
+            <AllProblems
+              onBack={() => {
+                setShowAllProblems(false)
+                setTimeout(() => {
+                  document.getElementById('coding-arena')?.scrollIntoView({ behavior: 'smooth' })
+                }, 50)
+              }}
+              navigateToSection={navigateToSection}
+            />
+            <Footer />
+          </>
         ) : showStartProject ? (
           <>
             <StartProject 
@@ -125,6 +142,12 @@ export default function App() {
             <Projects 
               setActiveProjectId={setActiveProjectId} 
               setShowAllProjects={setShowAllProjects}
+            />
+            <CodingDashboard
+              onViewAllProblems={() => {
+                setShowAllProblems(true)
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
             />
             <GitHubStats />
             <Demos />

@@ -734,6 +734,38 @@ export const CITY_LOCATIONS = [
       targetTrack: 'SOC Analyst & Penetration Testing',
     },
   },
+  {
+    id: 'coding-arena',
+    type: 'coding',
+    districtId: 'skills',
+    archetype: 'observatory',
+    title: 'Coding Arena',
+    subtitle: 'Unified Problem Solving Tracker',
+    domain: '5 Platforms · Live Sync & Deduplication',
+    description:
+      'Interactive Problem Solving & Competitive Programming Arena aggregating solved problems across Codeforces, LeetCode, CodeChef, Smart Interviews Hive, and HackerRank.',
+    position: [18, -26],
+    rotation: 0,
+    accentColor: '#7ee8c7',
+    icon: '🏆',
+    constructionDelay: 1.8,
+    character: {
+      localOffset: [0, 2.35],
+      localFacing: 0,
+      outfitColor: '#0d9488',
+      hairColor: '#0f172a',
+      label: 'Coding Arena',
+      labelOrder: 14,
+    },
+    speechBubble: 'Click to open Problem Solving Tracker!',
+    technologies: ['Codeforces', 'LeetCode', 'CodeChef', 'Smart Interviews Hive', 'HackerRank'],
+    features: [
+      'Real-time Codeforces API integration with rating-to-difficulty estimates',
+      'Verified cross-platform deduplication & CSV/JSON manual import',
+    ],
+    github: 'https://github.com/harsha08-2k6',
+    demo: null,
+  },
 ];
 
 
@@ -755,7 +787,6 @@ export const DECORATIVE_BUILDINGS = [
   { id: 'bg-apt-nw', archetype: 'midrise', position: [-26, -26], rotation: 0, scale: 0.95, variant: 'apartment', constructionDelay: 2.25 },
   { id: 'bg-office-n1', archetype: 'skyscraper', position: [-18, -26], rotation: 0, scale: 0.85, variant: 'commercial', constructionDelay: 2.0 },
   { id: 'bg-cafe-n2', archetype: 'studio-gabled', position: [-6, -26], rotation: 0, scale: 1.0, variant: 'cafe', constructionDelay: 1.7 },
-  { id: 'bg-office-n4', archetype: 'midrise', position: [18, -26], rotation: Math.PI / 2, scale: 0.92, variant: 'apartment', constructionDelay: 2.0 },
   { id: 'bg-pavilion-ne', archetype: 'pavilion', position: [26, -26], rotation: 0, scale: 1.0, variant: 'cafe', constructionDelay: 2.25 },
 
   // West mainland column (x = -26)

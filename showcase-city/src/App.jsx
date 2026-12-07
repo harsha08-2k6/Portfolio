@@ -6,6 +6,7 @@ import { CITY_LOCATIONS, DISTRICTS } from './data/portfolioData';
 
 const PortfolioCityCanvas = lazy(() => import('./city/PortfolioCityCanvas'));
 const InfoPanel = lazy(() => import('./components/InfoPanel'));
+const CodingDashboard = lazy(() => import('./components/coding/CodingDashboard'));
 
 const LABEL_ROTATION_MS = 2000;
 
@@ -176,6 +177,13 @@ export default function App() {
   }, [sendCameraCommand]);
 
   const handleSelectLocation = useCallback((location) => {
+    if (location?.id === 'coding-arena') {
+      setSelectedLocation(null);
+      setActiveModal('coding');
+      const skillsDistrict = DISTRICTS.find((d) => d.id === 'skills') || null;
+      setActiveDistrict(skillsDistrict);
+      return;
+    }
     setActiveModal(null);
     setSelectedLocation(location);
     if (location?.districtId) {
@@ -185,6 +193,13 @@ export default function App() {
   }, []);
 
   const handleOpenSection = useCallback((sectionId) => {
+    if (sectionId === 'coding') {
+      setSelectedLocation(null);
+      setActiveModal('coding');
+      const skillsDistrict = DISTRICTS.find((d) => d.id === 'skills') || null;
+      setActiveDistrict(skillsDistrict);
+      return;
+    }
     if (sectionId === 'skills') {
       const skillsBuilding = CITY_LOCATIONS.find((loc) => loc.id === 'skills-tower');
       if (skillsBuilding) {
@@ -282,7 +297,7 @@ export default function App() {
         />
       )}
 
-      {isInteractive && (selectedLocation || activeModal) && (
+      {isInteractive && (selectedLocation || (activeModal && activeModal !== 'coding')) && (
         <Suspense fallback={null}>
           <InfoPanel
             selectedLocation={selectedLocation}
@@ -291,6 +306,12 @@ export default function App() {
             onClose={handleClosePanel}
             projects={projectLocations}
           />
+        </Suspense>
+      )}
+
+      {isInteractive && activeModal === 'coding' && (
+        <Suspense fallback={null}>
+          <CodingDashboard isOpen={true} onClose={handleClosePanel} />
         </Suspense>
       )}
 

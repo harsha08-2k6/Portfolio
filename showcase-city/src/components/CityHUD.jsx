@@ -279,6 +279,7 @@ export default function CityHUD({
               { id: 'about', label: 'About' },
               { id: 'projects', label: 'Projects' },
               { id: 'skills', label: 'Skills' },
+              { id: 'coding', label: 'Coding Arena' },
               { id: 'contact', label: 'Contact' },
             ].map((item) => (
               <button
