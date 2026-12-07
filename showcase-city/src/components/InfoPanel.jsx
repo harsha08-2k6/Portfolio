@@ -16,6 +16,7 @@ import {
   FolderGit2,
 } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
+import CitySkillIcon from './CitySkillIcon';
 
 const TYPE_META = {
   project: { label: 'Project', icon: FolderGit2 },
@@ -155,27 +156,39 @@ function LocationContent({ location, onClose }) {
           </div>
         )}
 
-        {location.id === 'skills-tower' && PROFILE.skillGroups?.length > 0 && (
+        {location.skillCategories?.length > 0 && (
           <div className="space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[#cfe3da]/70">
-              Verified Skill Groups
+              Skill Categories &amp; Stack
             </h3>
             <div className="space-y-2.5">
-              {PROFILE.skillGroups.map((group) => (
+              {location.skillCategories.map((cat) => (
                 <div
-                  key={group.title}
-                  className="rounded-xl border border-[#cfe3da]/10 bg-[#062B20]/50 p-3"
+                  key={cat.title}
+                  className="rounded-xl border border-[#cfe3da]/12 bg-[#062B20]/55 p-3"
                 >
-                  <div className="mb-2 text-xs font-medium text-[#7ee8c7]">
-                    {group.title}
+                  <div className="mb-1 flex items-center gap-2">
+                    <span
+                      className="h-2 w-2 rounded-full shrink-0"
+                      style={{ backgroundColor: cat.color || location.accentColor || '#7ee8c7' }}
+                    />
+                    <span className="text-xs font-semibold text-[#eef6f2]">
+                      {cat.title}
+                    </span>
                   </div>
+                  {cat.description && (
+                    <p className="mb-2.5 text-[11px] leading-relaxed text-[#cfe3da]/75">
+                      {cat.description}
+                    </p>
+                  )}
                   <div className="flex flex-wrap gap-1.5">
-                    {group.items.map((item) => (
+                    {cat.items.map((item) => (
                       <span
                         key={item}
-                        className="rounded-md border border-[#cfe3da]/15 bg-[#0d261c]/80 px-2 py-0.5 text-[11px] text-[#dcebe4]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#cfe3da]/15 bg-[#0d261c]/85 px-2.5 py-1 text-[11px] font-medium text-[#dcebe4] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#7ee8c7]/45 hover:bg-[#123829] hover:text-[#eef6f2]"
                       >
-                        {item}
+                        <CitySkillIcon name={item} />
+                        <span>{item}</span>
                       </span>
                     ))}
                   </div>
@@ -201,7 +214,7 @@ function LocationContent({ location, onClose }) {
           </div>
         )}
 
-        {location.technologies?.length > 0 && (
+        {!location.skillCategories?.length && location.technologies?.length > 0 && (
           <div>
             <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#cfe3da]/70">
               Tech Stack &amp; Tools
@@ -210,9 +223,10 @@ function LocationContent({ location, onClose }) {
               {location.technologies.map((tech) => (
                 <span
                   key={tech}
-                  className="rounded-full border border-[#cfe3da]/15 bg-[#062B20]/70 px-2.5 py-1 text-[11px] font-medium text-[#cfe3da]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#cfe3da]/15 bg-[#062B20]/70 px-2.5 py-1 text-[11px] font-medium text-[#cfe3da]"
                 >
-                  {tech}
+                  <CitySkillIcon name={tech} />
+                  <span>{tech}</span>
                 </span>
               ))}
             </div>

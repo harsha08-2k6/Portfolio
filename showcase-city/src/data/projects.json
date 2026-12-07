@@ -132,7 +132,6 @@
     "demo": null,
     "technologies": [
       "React",
-      "TypeScript",
       "Tailwind CSS",
       "FastAPI",
       "PostgreSQL",

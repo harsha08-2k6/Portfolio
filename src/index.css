@@ -3096,8 +3096,8 @@ footer {
 /* Category Columns Grid */
 .arsenal-columns-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.1rem;
 }
 
 .arsenal-card {
@@ -3152,13 +3152,25 @@ footer {
   transition: color 0.2s var(--ease), transform 0.2s var(--ease);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
   cursor: default;
 }
 
-.card-item .bullet {
-  color: var(--w25);
-  transition: color var(--ease);
+.skill-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  opacity: 0.85;
+  transition: transform 0.2s var(--ease), opacity 0.2s var(--ease);
+}
+
+.skill-icon-svg {
+  width: 15px;
+  height: 15px;
+  display: block;
 }
 
 .card-item:hover,
@@ -3167,18 +3179,13 @@ footer {
   transform: translateX(4px);
 }
 
-.card-item:hover .bullet,
-.card-item.active .bullet {
-  color: var(--mint);
+.card-item:hover .skill-icon-wrap,
+.card-item.active .skill-icon-wrap {
+  opacity: 1;
+  transform: scale(1.12);
 }
 
 /* Responsive adjustments */
-@media (max-width: 1200px) {
-  .arsenal-columns-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
 @media (max-width: 768px) {
   .arsenal-columns-grid {
     grid-template-columns: repeat(2, 1fr);

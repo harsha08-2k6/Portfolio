@@ -19,7 +19,7 @@
 
 ## Technical Skills
 
-- [Frontend Engineering](https://sivaharshavardhanreddys-portfolio.vercel.app/#skills): React, Next.js, Vite, TypeScript, JavaScript (ESNext), Framer Motion, Responsive Web Design.
+- [Frontend Engineering](https://sivaharshavardhanreddys-portfolio.vercel.app/#skills): React, Next.js, Vite, JavaScript (ESNext), Framer Motion, Responsive Web Design.
 - [Backend & Cloud Architecture](https://sivaharshavardhanreddys-portfolio.vercel.app/#skills): Node.js, Express, Fastify, RESTful APIs, Sanity CMS, Firebase, Vercel.
 - [Cybersecurity](https://sivaharshavardhanreddys-portfolio.vercel.app/#about): Vulnerability scanning, web security audits, threat assessment, secure system architecture.
 - [Creative Suite](https://sivaharshavardhanreddys-portfolio.vercel.app/#demos): Adobe Premiere Pro, After Effects, DaVinci Resolve, sound design, color grading.

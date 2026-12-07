@@ -66,7 +66,7 @@ Focused on high-performance React architectures, Node.js/Python backends, and mo
       case 'skills':
         newHistory.push({
           type: 'output',
-          text: `[Frontend]  React, Next.js, JavaScript, TypeScript, Tailwind CSS, HTML5, CSS3
+          text: `[Frontend]  React, Next.js, JavaScript, Tailwind CSS, HTML5, CSS3
 [Backend]   Node.js, Express.js, Python, FastAPI, MongoDB, PostgreSQL
 [DevOps]    Git, GitHub, Docker, AWS, Linux, GitHub Actions
 [Creative]  Figma, Adobe Photoshop, CapCut, DaVinci Resolve`,

@@ -1,81 +1,66 @@
 import { useState } from 'react'
+import SkillIcon from './SkillIcon'
+
+const CATEGORIES = [
+  {
+    title: 'PROGRAMMING LANGUAGES',
+    color: '#A855F7',
+    items: ['Python', 'Java', 'C'],
+  },
+  {
+    title: 'WEB FUNDAMENTALS',
+    color: '#F97316',
+    items: ['HTML5', 'CSS3'],
+  },
+  {
+    title: 'FRONTEND DEVELOPMENT',
+    color: '#8B5CF6',
+    items: ['React', 'Next.js', 'Tailwind CSS', 'Vite', 'JavaScript'],
+  },
+  {
+    title: 'BACKEND DEVELOPMENT',
+    color: '#F59E0B',
+    items: ['FastAPI', 'Node.js', 'Express.js', 'Spring Boot'],
+  },
+  {
+    title: 'DATABASES',
+    color: '#10B981',
+    items: ['PostgreSQL', 'MongoDB', 'SQL', 'Redis', 'Supabase'],
+  },
+  {
+    title: 'CLOUD, DEVOPS & SECURITY',
+    color: '#3B82F6',
+    items: [
+      'AWS',
+      'Docker',
+      'Linux',
+      'Git',
+      'GitHub',
+      'GitHub Actions',
+      'Network Security',
+      'Cloud Security',
+      'Nmap',
+    ],
+  },
+  {
+    title: 'MEDIA & DESIGN',
+    color: '#EC4899',
+    items: ['DaVinci Resolve', 'Adobe Photoshop', 'CapCut', 'Picsart', 'Figma'],
+  },
+]
+
+const MATRIX_ROWS = [
+  ['PYTHON', 'JAVA', 'JAVASCRIPT', 'C', 'HTML5', 'CSS3'],
+  ['REACT', 'NEXT.JS', 'TAILWIND CSS', 'VITE', 'FASTAPI', 'NODE.JS', 'EXPRESS.JS', 'SPRING BOOT'],
+  ['POSTGRESQL', 'MONGODB', 'SQL', 'REDIS', 'SUPABASE', 'AWS', 'DOCKER'],
+  ['LINUX', 'GIT', 'GITHUB', 'GITHUB ACTIONS', 'NETWORK SECURITY', 'CLOUD SECURITY', 'NMAP'],
+  ['DAVINCI RESOLVE', 'ADOBE PHOTOSHOP', 'CAPCUT', 'PICSART', 'FIGMA'],
+]
+
+const normalizeSkillId = (name) => name.trim().toLowerCase()
 
 export default function TechnicalArsenal() {
   const [hoveredSkill, setHoveredSkill] = useState(null)
-
-  const matrixRows = [
-    ["REACT", "NEXT.JS", "TYPESCRIPT", "TAILWIND CSS", "JAVASCRIPT", "HTML5", "CSS3"],
-    ["PYTHON", "FASTAPI", "NODE.JS", "EXPRESS.JS", "MONGODB", "POSTGRESQL", "SQL"],
-    ["GIT & GITHUB", "DOCKER", "AWS", "LINUX", "KUBERNETES", "GITHUB ACTIONS"],
-    ["FIGMA", "OPEN SOURCE", "ADOBE PHOTOSHOP", "CAPCUT", "DAVINCI RESOLVE", "PICSART"]
-  ]
-
-  const columns = [
-    {
-      title: "FRONTEND",
-      color: "#8B5CF6", // Purple
-      items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "JavaScript", "HTML5", "CSS3"]
-    },
-    {
-      title: "BACKEND",
-      color: "#F59E0B", // Yellow
-      items: ["Python", "FastAPI", "Node.js", "Express.js"]
-    },
-    {
-      title: "DATABASE",
-      color: "#10B981", // Green
-      items: ["MongoDB", "PostgreSQL", "SQL"]
-    },
-    {
-      title: "CLOUD & DEVOPS",
-      color: "#3B82F6", // Blue
-      items: ["Git & GitHub", "Docker", "AWS", "Linux", "Kubernetes", "GitHub Actions"]
-    },
-    {
-      title: "CREATIVE & MORE",
-      color: "#EC4899", // Pink
-      items: ["Figma", "Adobe Photoshop", "CapCut", "DaVinci Resolve", "Picsart"]
-    }
-  ]
-
-  const skillMapping = {
-    "React": "react",
-    "Next.js": "nextjs",
-    "TypeScript": "typescript",
-    "Tailwind CSS": "tailwind",
-    "JavaScript": "javascript",
-    "HTML5": "html",
-    "CSS3": "css",
-    "Python": "python",
-    "FastAPI": "fastapi",
-    "Node.js": "nodejs",
-    "Express.js": "express",
-    "MongoDB": "mongodb",
-    "PostgreSQL": "postgresql",
-    "SQL": "sql",
-    "Git & GitHub": "git",
-    "Docker": "docker",
-    "AWS": "aws",
-    "Linux": "linux",
-    "Kubernetes": "kubernetes",
-    "Figma": "figma",
-    "GitHub Actions": "github-actions",
-    "Open Source": "opensource",
-    "Adobe Photoshop": "photoshop",
-    "CapCut": "capcut",
-    "DaVinci Resolve": "davinci",
-    "Picsart": "picsart"
-  }
-
-  const handleMouseEnter = (item) => {
-    const key = Object.keys(skillMapping).find(k => k.toUpperCase() === item.toUpperCase())
-    const id = skillMapping[key]
-    if (id) setHoveredSkill(id)
-  }
-
-  const handleMouseLeave = () => {
-    setHoveredSkill(null)
-  }
 
   return (
     <section className="arsenal-section" id="arsenal">
@@ -89,7 +74,7 @@ export default function TechnicalArsenal() {
             </span>
           </div>
           <div className="projects-header-right reveal-up">
-            <h2>Techniacal<br />Aresenal</h2>
+            <h2>Technical<br />Arsenal</h2>
           </div>
         </div>
 
@@ -102,18 +87,17 @@ export default function TechnicalArsenal() {
         {/* Matrix Box */}
         <div className="matrix-container reveal-up">
           <div className="matrix-grid">
-            {matrixRows.map((row, rIdx) => (
+            {MATRIX_ROWS.map((row, rIdx) => (
               <div className="matrix-row" key={rIdx}>
-                {row.map((word, wIdx) => {
-                  const key = Object.keys(skillMapping).find(k => k.toUpperCase() === word.toUpperCase())
-                  const id = skillMapping[key]
-                  const isHovered = hoveredSkill && hoveredSkill === id
+                {row.map((word) => {
+                  const id = normalizeSkillId(word)
+                  const isHovered = hoveredSkill === id
                   return (
                     <span
-                      key={wIdx}
+                      key={id}
                       className={`matrix-word ${isHovered ? 'active' : ''}`}
-                      onMouseEnter={() => handleMouseEnter(word)}
-                      onMouseLeave={handleMouseLeave}
+                      onMouseEnter={() => setHoveredSkill(id)}
+                      onMouseLeave={() => setHoveredSkill(null)}
                     >
                       {word}
                     </span>
@@ -126,24 +110,30 @@ export default function TechnicalArsenal() {
 
         {/* Categories Grid */}
         <div className="arsenal-columns-grid">
-          {columns.map((col, cIdx) => (
-            <div className="arsenal-card reveal-up" key={cIdx}>
+          {CATEGORIES.map((col) => (
+            <div className="arsenal-card reveal-up" key={col.title}>
               <div className="card-header">
-                <span className="card-dot" style={{ backgroundColor: col.color, boxShadow: `0 0 8px ${col.color}` }} />
+                <span
+                  className="card-dot"
+                  style={{ backgroundColor: col.color, boxShadow: `0 0 8px ${col.color}` }}
+                />
                 <span className="card-title">{col.title}</span>
               </div>
               <ul className="card-list">
-                {col.items.map((item, iIdx) => {
-                  const id = skillMapping[item]
-                  const isHovered = hoveredSkill && hoveredSkill === id
+                {col.items.map((item) => {
+                  const id = normalizeSkillId(item)
+                  const isHovered = hoveredSkill === id
                   return (
                     <li
-                      key={iIdx}
+                      key={id}
                       className={`card-item ${isHovered ? 'active' : ''}`}
-                      onMouseEnter={() => handleMouseEnter(item)}
-                      onMouseLeave={handleMouseLeave}
+                      onMouseEnter={() => setHoveredSkill(id)}
+                      onMouseLeave={() => setHoveredSkill(null)}
                     >
-                      <span className="bullet">•</span> {item}
+                      <span className="skill-icon-wrap">
+                        <SkillIcon name={item} />
+                      </span>
+                      <span className="skill-name">{item}</span>
                     </li>
                   )
                 })}
