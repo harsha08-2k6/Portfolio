@@ -168,10 +168,6 @@ function LocationContent({ location, onClose }) {
                   className="rounded-xl border border-[#cfe3da]/12 bg-[#062B20]/55 p-3"
                 >
                   <div className="mb-1 flex items-center gap-2">
-                    <span
-                      className="h-2 w-2 rounded-full shrink-0"
-                      style={{ backgroundColor: cat.color || location.accentColor || '#7ee8c7' }}
-                    />
                     <span className="text-xs font-semibold text-[#eef6f2]">
                       {cat.title}
                     </span>

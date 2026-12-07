@@ -113,10 +113,6 @@ export default function TechnicalArsenal() {
           {CATEGORIES.map((col) => (
             <div className="arsenal-card reveal-up" key={col.title}>
               <div className="card-header">
-                <span
-                  className="card-dot"
-                  style={{ backgroundColor: col.color, boxShadow: `0 0 8px ${col.color}` }}
-                />
                 <span className="card-title">{col.title}</span>
               </div>
               <ul className="card-list">
