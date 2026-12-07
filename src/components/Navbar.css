@@ -123,6 +123,13 @@
 }
 
 /* Responsive adjustments */
+@media (max-width: 900px) {
+  .nav-pill-btn {
+    padding: 7px 13px;
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 768px) {
   .nav-logo-wrapper {
     top: 16px;

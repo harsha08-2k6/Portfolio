@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import './Navbar.css'
 
@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { id: 'about', label: 'About' },
   { id: 'arsenal', label: 'Stack' },
   { id: 'projects', label: 'Projects' },
+  { id: 'coding-arena', label: 'Coding' },
   { id: 'demos', label: 'Interests' },
   { id: 'contact', label: 'Contact' },
 ]
@@ -15,6 +16,8 @@ export default function Navbar({ navigateToSection, isSubpage = false, subpageAc
   const [scrollVisible, setScrollVisible] = useState(false)
   const [scrollActiveSection, setScrollActiveSection] = useState('about')
   const [clickedSection, setClickedSection] = useState(null)
+  const isClickLockedRef = useRef(false)
+  const clickTimerRef = useRef(null)
 
   // Derived state to avoid setState inside effects
   const isVisible = isSubpage ? true : scrollVisible
@@ -31,9 +34,6 @@ export default function Navbar({ navigateToSection, isSubpage = false, subpageAc
       isTicking = true
 
       requestAnimationFrame(() => {
-        // Reset clicked override once user resumes natural scrolling
-        setClickedSection(null)
-
         // 1. Hero visibility detection
         const hero = document.getElementById('hero')
         if (hero) {
@@ -43,6 +43,15 @@ export default function Navbar({ navigateToSection, isSubpage = false, subpageAc
         } else {
           setScrollVisible(true)
         }
+
+        // Ignore scroll-spy section changes while smooth-scrolling to a clicked nav target
+        if (isClickLockedRef.current) {
+          isTicking = false
+          return
+        }
+
+        // Reset clicked override once user resumes natural scrolling
+        setClickedSection(null)
 
         // 2. Bottom of page check (activate Contact)
         const isAtBottom =
@@ -58,7 +67,8 @@ export default function Navbar({ navigateToSection, isSubpage = false, subpageAc
           { elId: 'about', navId: 'about' },
           { elId: 'arsenal', navId: 'arsenal' },
           { elId: 'projects', navId: 'projects' },
-          { elId: 'github-stats', navId: 'projects' },
+          { elId: 'coding-arena', navId: 'coding-arena' },
+          { elId: 'github-stats', navId: 'coding-arena' },
           { elId: 'demos', navId: 'demos' },
           { elId: 'contact', navId: 'contact' },
         ]
@@ -91,7 +101,13 @@ export default function Navbar({ navigateToSection, isSubpage = false, subpageAc
 
   const handleNavClick = (e, id) => {
     e.preventDefault()
+    isClickLockedRef.current = true
+    if (clickTimerRef.current) clearTimeout(clickTimerRef.current)
+    clickTimerRef.current = setTimeout(() => {
+      isClickLockedRef.current = false
+    }, 850)
     setClickedSection(id)
+    setScrollActiveSection(id)
     if (navigateToSection) {
       navigateToSection(id)
     }

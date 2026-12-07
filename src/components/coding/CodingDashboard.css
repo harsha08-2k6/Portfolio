@@ -4,6 +4,7 @@
 .coding-section {
   padding: 100px 0;
   background: var(--bg);
+  scroll-margin-top: 80px;
 }
 
 .coding-shell {
@@ -188,6 +189,15 @@
 .coding-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+@keyframes codingSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.coding-spin {
+  animation: codingSpin 0.85s linear infinite;
 }
 
 /* Problems Table */

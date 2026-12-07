@@ -20,10 +20,11 @@ import {
 } from '../../../showcase-city/src/services/coding/storageService.js'
 import { aggregateCodingState } from '../../../showcase-city/src/services/coding/aggregationService.js'
 import {
-  syncAllPlatforms,
+  refreshAllPlatforms,
   syncSinglePlatform,
   parseManualImport,
 } from '../../../showcase-city/src/services/coding/codingApi.js'
+import { formatLastSynced } from '../../../showcase-city/src/services/coding/timeFormat.js'
 import { PLATFORM_MAP } from '../../../showcase-city/src/services/coding/platformRegistry.js'
 import './CodingDashboard.css'
 
@@ -57,6 +58,8 @@ export default function CodingDashboard({ onViewAllProblems }) {
   const isAdmin = isOwnerAdminMode()
   const [trackerState, setTrackerState] = useState(() => loadTrackerState())
   const [syncingIds, setSyncingIds] = useState([])
+  const [syncFeedback, setSyncFeedback] = useState(null)
+  const [, setTimeTick] = useState(0)
   const [isBreakdownExpanded, setIsBreakdownExpanded] = useState(false)
   const [importPlatformId, setImportPlatformId] = useState(null)
   const [importPreview, setImportPreview] = useState(null)
@@ -74,26 +77,57 @@ export default function CodingDashboard({ onViewAllProblems }) {
 
   const handleRefreshAll = useCallback(async () => {
     setSyncingIds(['all'])
-    const next = await syncAllPlatforms(trackerState, (id, status) => {
+    setSyncFeedback(null)
+    const result = await refreshAllPlatforms(trackerState, (id, status) => {
       if (status === 'syncing') {
         setSyncingIds((prev) => [...new Set([...prev, id])])
       } else {
         setSyncingIds((prev) => prev.filter((x) => x !== id))
       }
     })
-    updateAndPersist(next)
+    if (result.succeededIds.length > 0) {
+      updateAndPersist(result.nextState)
+    }
     setSyncingIds([])
+    if (result.outcome === 'failed') {
+      setSyncFeedback({ type: 'failed', text: 'Sync failed — showing cached data' })
+    }
   }, [trackerState, updateAndPersist])
 
   const handleRefreshPlatform = useCallback(
     async (platformId) => {
       setSyncingIds((prev) => [...new Set([...prev, platformId])])
-      const next = await syncSinglePlatform(platformId, trackerState)
-      updateAndPersist(next)
+      const res = await syncSinglePlatform(platformId, trackerState)
+      if (res.ok) {
+        updateAndPersist({
+          ...trackerState,
+          syncedRecords: {
+            ...trackerState.syncedRecords,
+            [platformId]: res.syncedRecords,
+          },
+          platformMeta: {
+            ...trackerState.platformMeta,
+            [platformId]: res.platformMeta,
+          },
+        })
+      } else {
+        updateAndPersist({
+          ...trackerState,
+          platformMeta: {
+            ...trackerState.platformMeta,
+            [platformId]: res.platformMeta,
+          },
+        })
+      }
       setSyncingIds((prev) => prev.filter((x) => x !== platformId))
     },
     [trackerState, updateAndPersist]
   )
+
+  useEffect(() => {
+    const interval = setInterval(() => setTimeTick((t) => t + 1), 30000)
+    return () => clearInterval(interval)
+  }, [])
 
   useEffect(() => {
     if (hasAutoSyncedRef.current) return
@@ -273,16 +307,19 @@ export default function CodingDashboard({ onViewAllProblems }) {
                   {freshnessBadge.label}
                 </span>
                 <span>
-                  Last sync:{' '}
+                  Last synced:{' '}
                   <strong style={{ color: 'var(--white)' }}>
-                    {summary.lastSuccessfulSync
-                      ? new Date(summary.lastSuccessfulSync).toLocaleString()
-                      : 'Never'}
+                    {formatLastSynced(summary.lastSuccessfulSync)}
                   </strong>
                 </span>
                 <span>
                   ({summary.connectedCount}/{summary.totalPlatforms} active)
                 </span>
+                {syncFeedback && (
+                  <span className={`coding-badge ${syncFeedback.type}`}>
+                    {syncFeedback.text}
+                  </span>
+                )}
               </div>
 
               <div className="coding-actions">
@@ -292,8 +329,8 @@ export default function CodingDashboard({ onViewAllProblems }) {
                   onClick={handleRefreshAll}
                   disabled={syncingIds.length > 0}
                 >
-                  <RefreshCw size={13} className={syncingIds.length > 0 ? 'spin' : ''} />
-                  {syncingIds.length > 0 ? 'Syncing...' : 'Refresh'}
+                  <RefreshCw size={13} className={syncingIds.length > 0 ? 'coding-spin' : ''} />
+                  {syncingIds.length > 0 ? 'Refreshing...' : 'Refresh'}
                 </button>
                 {isAdmin && (
                   <>

@@ -5,7 +5,7 @@ import {
   saveTrackerState,
 } from '../../../showcase-city/src/services/coding/storageService.js'
 import { aggregateCodingState } from '../../../showcase-city/src/services/coding/aggregationService.js'
-import { syncAllPlatforms } from '../../../showcase-city/src/services/coding/codingApi.js'
+import { refreshAllPlatforms } from '../../../showcase-city/src/services/coding/codingApi.js'
 import { PLATFORM_MAP } from '../../../showcase-city/src/services/coding/platformRegistry.js'
 import './CodingDashboard.css'
 
@@ -41,9 +41,11 @@ export default function AllProblems({ onBack, navigateToSection }) {
 
   const handleRefresh = useCallback(async () => {
     setIsSyncing(true)
-    const next = await syncAllPlatforms(trackerState)
-    setTrackerState(next)
-    saveTrackerState(next)
+    const result = await refreshAllPlatforms(trackerState)
+    if (result.succeededIds.length > 0) {
+      setTrackerState(result.nextState)
+      saveTrackerState(result.nextState)
+    }
     setIsSyncing(false)
   }, [trackerState])
 
@@ -133,8 +135,8 @@ export default function AllProblems({ onBack, navigateToSection }) {
             onClick={handleRefresh}
             disabled={isSyncing}
           >
-            <RefreshCw size={13} />
-            {isSyncing ? 'Syncing...' : 'Refresh'}
+            <RefreshCw size={13} className={isSyncing ? 'coding-spin' : ''} />
+            {isSyncing ? 'Refreshing...' : 'Refresh'}
           </button>
           <button type="button" className="coding-btn" onClick={onBack}>
             <ArrowLeft size={13} />

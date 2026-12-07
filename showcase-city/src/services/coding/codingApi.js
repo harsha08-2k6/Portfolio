@@ -19,8 +19,6 @@ const ADAPTERS = {
   hackerrank: fetchHackerRankData,
 };
 
-const MAX_CONCURRENT_REQUESTS = 2;
-
 async function withBackoff(fn, maxRetries = 1) {
   let attempt = 0;
   while (true) {
@@ -41,10 +39,14 @@ async function withBackoff(fn, maxRetries = 1) {
   }
 }
 
+let activeRefreshPromise = null;
+
 export async function syncSinglePlatform(platformId, currentState) {
   const platform = PLATFORM_MAP[platformId];
   const adapter = ADAPTERS[platformId];
-  if (!platform || !adapter) return currentState;
+  if (!platform || !adapter) {
+    return { platformId, ok: false, statePatch: null, error: 'Unknown platform' };
+  }
 
   const attemptedAt = new Date().toISOString();
   const prevMeta = currentState.platformMeta?.[platformId] || {};
@@ -54,23 +56,27 @@ export async function syncSinglePlatform(platformId, currentState) {
       adapter(platform.username, currentState.settings?.cfThresholds)
     );
 
-    const nextSynced = Array.isArray(result.records) ? result.records : [];
+    const incoming = Array.isArray(result.records) ? result.records : [];
+    const nextSynced =
+      incoming.length > 0
+        ? incoming
+        : Array.isArray(currentState.syncedRecords?.[platformId])
+        ? currentState.syncedRecords[platformId]
+        : [];
+    const completedAt = new Date().toISOString();
+
     return {
-      ...currentState,
-      syncedRecords: {
-        ...currentState.syncedRecords,
-        [platformId]: nextSynced,
-      },
+      platformId,
+      ok: true,
+      completedAt,
+      syncedRecords: nextSynced,
       platformMeta: {
-        ...currentState.platformMeta,
-        [platformId]: {
-          ...prevMeta,
-          status: 'connected',
-          lastSuccessfulSync: attemptedAt,
-          lastAttemptedSync: attemptedAt,
-          error: null,
-          profileMeta: result.profileMeta || null,
-        },
+        ...prevMeta,
+        status: 'connected',
+        lastSuccessfulSync: completedAt,
+        lastAttemptedSync: attemptedAt,
+        error: null,
+        profileMeta: result.profileMeta || (result.counts ? { aggregateCounts: result.counts } : prevMeta.profileMeta || null),
       },
     };
   } catch (err) {
@@ -78,9 +84,9 @@ export async function syncSinglePlatform(platformId, currentState) {
       (currentState.syncedRecords?.[platformId]?.length || 0) > 0 ||
       (currentState.manualRecords?.[platformId]?.length || 0) > 0 ||
       (prevMeta.profileMeta?.totalReportedSolved || 0) > 0;
+
     let status = 'failed';
     if (hasCachedData && (err?.code === 'MANUAL_IMPORT_ONLY' || err?.code === 'CORS_OR_UNAVAILABLE')) {
-      // Preserve verified snapshot status
       status = 'connected';
     } else if (err?.code === 'RATE_LIMITED') {
       status = 'rate_limited';
@@ -88,41 +94,85 @@ export async function syncSinglePlatform(platformId, currentState) {
       status = 'manual_import_available';
     }
 
-    // Preserve previously cached syncedRecords & lastSuccessfulSync!
     return {
-      ...currentState,
+      platformId,
+      ok: false,
+      error: err?.message || 'Synchronization failed',
+      // Preserve previously cached syncedRecords & lastSuccessfulSync!
       platformMeta: {
-        ...currentState.platformMeta,
-        [platformId]: {
-          ...prevMeta,
-          status,
-          lastAttemptedSync: attemptedAt,
-          error: hasCachedData ? null : err?.message || 'Synchronization failed',
-        },
+        ...prevMeta,
+        status,
+        lastAttemptedSync: attemptedAt,
+        error: hasCachedData ? null : err?.message || 'Synchronization failed',
       },
     };
   }
 }
 
-export async function syncAllPlatforms(currentState, onProgress) {
-  let nextState = currentState;
-  const queue = [...PLATFORMS];
+export async function refreshAllPlatforms(currentState, onProgress) {
+  if (activeRefreshPromise) {
+    return activeRefreshPromise;
+  }
 
-  const worker = async () => {
-    while (queue.length > 0) {
-      const platform = queue.shift();
-      if (!platform) break;
-      onProgress?.(platform.id, 'syncing');
-      nextState = await syncSinglePlatform(platform.id, nextState);
-      onProgress?.(platform.id, nextState.platformMeta?.[platform.id]?.status || 'done');
+  activeRefreshPromise = (async () => {
+    const results = await Promise.allSettled(
+      PLATFORMS.map(async (platform) => {
+        onProgress?.(platform.id, 'syncing');
+        const res = await syncSinglePlatform(platform.id, currentState);
+        onProgress?.(platform.id, res.ok ? 'connected' : res.platformMeta?.status || 'failed');
+        return res;
+      })
+    );
+
+    const nextSyncedRecords = { ...(currentState.syncedRecords || {}) };
+    const nextPlatformMeta = { ...(currentState.platformMeta || {}) };
+    const succeededIds = [];
+    const failedIds = [];
+
+    for (const settled of results) {
+      if (settled.status !== 'fulfilled' || !settled.value) continue;
+      const res = settled.value;
+      if (res.ok) {
+        succeededIds.push(res.platformId);
+        nextSyncedRecords[res.platformId] = res.syncedRecords;
+        nextPlatformMeta[res.platformId] = res.platformMeta;
+      } else {
+        failedIds.push(res.platformId);
+        nextPlatformMeta[res.platformId] = res.platformMeta;
+      }
     }
-  };
 
-  const workers = Array.from(
-    { length: Math.min(MAX_CONCURRENT_REQUESTS, PLATFORMS.length) },
-    () => worker()
-  );
-  await Promise.all(workers);
+    const nextState = {
+      ...currentState,
+      syncedRecords: nextSyncedRecords,
+      platformMeta: nextPlatformMeta,
+    };
+
+    const outcome =
+      succeededIds.length === 0
+        ? 'failed'
+        : failedIds.length === 0
+        ? 'success'
+        : 'partial';
+
+    return {
+      nextState,
+      succeededIds,
+      failedIds,
+      outcome,
+      completedAt: succeededIds.length > 0 ? new Date().toISOString() : null,
+    };
+  })();
+
+  try {
+    return await activeRefreshPromise;
+  } finally {
+    activeRefreshPromise = null;
+  }
+}
+
+export async function syncAllPlatforms(currentState, onProgress) {
+  const { nextState } = await refreshAllPlatforms(currentState, onProgress);
   return nextState;
 }
 

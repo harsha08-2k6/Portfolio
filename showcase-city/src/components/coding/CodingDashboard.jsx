@@ -9,7 +9,7 @@ import {
   exportSnapshotJson,
 } from '../../services/coding/storageService';
 import { aggregateCodingState } from '../../services/coding/aggregationService';
-import { syncAllPlatforms, syncSinglePlatform } from '../../services/coding/codingApi';
+import { refreshAllPlatforms, syncSinglePlatform } from '../../services/coding/codingApi';
 import { makeRecordKey } from '../../services/coding/deduplicationService';
 import CodingStats from './CodingStats';
 import SyncStatus from './SyncStatus';
@@ -22,6 +22,7 @@ export default function CodingDashboard({ isOpen, onClose }) {
   const [trackerState, setTrackerState] = useState(() => loadTrackerState());
   const [isBreakdownExpanded, setIsBreakdownExpanded] = useState(false);
   const [syncingIds, setSyncingIds] = useState([]);
+  const [syncFeedback, setSyncFeedback] = useState(null);
   const [importPlatformId, setImportPlatformId] = useState(null);
   const hasAutoSyncedRef = useRef(false);
 
@@ -34,22 +35,48 @@ export default function CodingDashboard({ isOpen, onClose }) {
 
   const handleRefreshAll = useCallback(async () => {
     setSyncingIds(['all']);
-    const next = await syncAllPlatforms(trackerState, (id, status) => {
+    setSyncFeedback(null);
+    const result = await refreshAllPlatforms(trackerState, (id, status) => {
       if (status === 'syncing') {
         setSyncingIds((prev) => [...new Set([...prev, id])]);
       } else {
         setSyncingIds((prev) => prev.filter((x) => x !== id));
       }
     });
-    updateAndPersist(next);
+    if (result.succeededIds.length > 0) {
+      updateAndPersist(result.nextState);
+    }
     setSyncingIds([]);
+    if (result.outcome === 'failed') {
+      setSyncFeedback({ type: 'failed', text: 'Sync failed — showing cached data' });
+    }
   }, [trackerState, updateAndPersist]);
 
   const handleRefreshPlatform = useCallback(
     async (platformId) => {
       setSyncingIds((prev) => [...new Set([...prev, platformId])]);
-      const next = await syncSinglePlatform(platformId, trackerState);
-      updateAndPersist(next);
+      const res = await syncSinglePlatform(platformId, trackerState);
+      if (res.ok) {
+        updateAndPersist({
+          ...trackerState,
+          syncedRecords: {
+            ...trackerState.syncedRecords,
+            [platformId]: res.syncedRecords,
+          },
+          platformMeta: {
+            ...trackerState.platformMeta,
+            [platformId]: res.platformMeta,
+          },
+        });
+      } else {
+        updateAndPersist({
+          ...trackerState,
+          platformMeta: {
+            ...trackerState.platformMeta,
+            [platformId]: res.platformMeta,
+          },
+        });
+      }
       setSyncingIds((prev) => prev.filter((x) => x !== platformId));
     },
     [trackerState, updateAndPersist]
@@ -183,6 +210,7 @@ export default function CodingDashboard({ isOpen, onClose }) {
                 lastSuccessfulSync={summary.lastSuccessfulSync}
                 freshness={summary.freshness}
                 isSyncing={syncingIds.length > 0}
+                syncFeedback={syncFeedback}
                 connectedCount={summary.connectedCount}
                 totalPlatforms={summary.totalPlatforms}
                 isAdmin={isAdmin}

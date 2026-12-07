@@ -61,8 +61,10 @@ export default function App() {
   }
 
   const isSubpage = !isOnline || showDoc !== null || activeProjectId !== null || showAllProjects || showAllProblems || showStartProject
-  const subpageActiveSection = (activeProjectId !== null || showAllProjects || showAllProblems)
+  const subpageActiveSection = (activeProjectId !== null || showAllProjects)
     ? 'projects'
+    : showAllProblems
+    ? 'coding-arena'
     : showStartProject
     ? 'contact'
     : showDoc !== null
