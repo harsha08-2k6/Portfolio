@@ -382,7 +382,7 @@ function ContactContent({ onClose }) {
     },
     {
       label: 'KL Forge',
-      value: 'klforge.in/team',
+      value: 'klforge.in/2400030361',
       href: PROFILE.links.klForge,
       icon: Radio,
     },

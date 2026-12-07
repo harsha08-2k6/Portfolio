@@ -13,13 +13,13 @@ export const PROFILE = {
     organization: 'KL Forge',
     role: 'Chief of Media & Broadcasting',
     memberId: '2400030361',
-    url: 'https://klforge.in/team',
+    url: 'https://klforge.in/2400030361',
   },
   links: {
     github: 'https://github.com/harsha08-2k6',
     linkedin: 'https://www.linkedin.com/in/siva-harsha-vardhan-reddy/',
     portfolio: 'https://sivaharshavardhanreddys-portfolio.vercel.app/',
-    klForge: 'https://klforge.in/team',
+    klForge: 'https://klforge.in/2400030361',
   },
   stats: {
     publicRepos: 17,
@@ -614,7 +614,7 @@ export const CITY_LOCATIONS = [
     archetype: 'pavilion',
     title: 'Creative Media Studio · KL Forge',
     subtitle: 'Chief of Media & Broadcasting',
-    domain: 'klforge.in/team',
+    domain: 'klforge.in/2400030361',
     description:
       'Creative Media Studio & KL Forge Media & Broadcasting headquarters (ID: 2400030361), driving visual storytelling, video editing, event broadcasting, and UI/graphic design.',
     position: [18, 6],
@@ -646,7 +646,7 @@ export const CITY_LOCATIONS = [
       'Collaborating with student engineering teams across hackathons and sprints',
     ],
     github: null,
-    demo: 'https://klforge.in/team',
+    demo: 'https://klforge.in/2400030361',
     details: {
       role: 'Chief of Media & Broadcasting',
       id: '2400030361',
