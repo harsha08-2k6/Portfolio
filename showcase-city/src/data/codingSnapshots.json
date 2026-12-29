@@ -1,15 +1,41 @@
 {
-  "generatedAt": "2026-12-29T05:22:22.661Z",
+  "generatedAt": "2026-12-29T19:26:28.792Z",
   "platforms": {
     "codeforces": {
       "status": "connected",
-      "lastSuccessfulSync": "2026-12-29T05:22:23.008Z",
+      "lastSuccessfulSync": "2026-12-29T19:26:29.156Z",
       "profileMeta": {
-        "rating": 365,
-        "maxRating": 365,
+        "rating": 663,
+        "maxRating": 663,
         "rank": "newbie"
       },
       "records": [
+        {
+          "platform": "codeforces",
+          "username": "kl2400030361",
+          "problemId": "2301B",
+          "problemName": "Eating Contest",
+          "problemUrl": "https://codeforces.com/problemset/problem/2301/B",
+          "difficulty": "Easy",
+          "difficultyEstimated": true,
+          "rating": 800,
+          "solvedAt": "2026-12-29T15:15:00.000Z",
+          "source": "public_api",
+          "verified": true
+        },
+        {
+          "platform": "codeforces",
+          "username": "kl2400030361",
+          "problemId": "2301A",
+          "problemName": "Deletion Game",
+          "problemUrl": "https://codeforces.com/problemset/problem/2301/A",
+          "difficulty": "Easy",
+          "difficultyEstimated": true,
+          "rating": 800,
+          "solvedAt": "2026-12-29T15:09:41.000Z",
+          "source": "public_api",
+          "verified": true
+        },
         {
           "platform": "codeforces",
           "username": "kl2400030361",
@@ -430,7 +456,7 @@
     },
     "leetcode": {
       "status": "connected",
-      "lastSuccessfulSync": "2026-12-29T05:22:24.071Z",
+      "lastSuccessfulSync": "2026-12-29T19:26:31.378Z",
       "aggregateCounts": {
         "total": 12,
         "easy": 6,
