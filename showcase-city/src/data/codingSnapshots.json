@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-31T19:16:15.530Z",
+  "generatedAt": "2027-01-01T04:44:31.615Z",
   "platforms": {
     "codeforces": {
       "status": "connected",
-      "lastSuccessfulSync": "2026-12-31T19:16:15.980Z",
+      "lastSuccessfulSync": "2027-01-01T04:44:31.924Z",
       "profileMeta": {
         "rating": 663,
         "maxRating": 663,
@@ -456,7 +456,7 @@
     },
     "leetcode": {
       "status": "connected",
-      "lastSuccessfulSync": "2026-12-31T19:16:16.990Z",
+      "lastSuccessfulSync": "2027-01-01T04:44:34.492Z",
       "aggregateCounts": {
         "total": 12,
         "easy": 6,
